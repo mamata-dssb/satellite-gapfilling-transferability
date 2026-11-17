@@ -1,0 +1,13 @@
+data/*
+!data/.gitkeep
+*.nc
+*.nc4
+*.zip
+reference/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+.copernicusmarine/
+.DS_Store
+Thumbs.db
