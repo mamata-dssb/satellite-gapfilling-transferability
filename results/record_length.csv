@@ -1,0 +1,11 @@
+region,variable,days,pixels,observed_fraction,cv_cells,modes,cv_rmsle,seconds
+german_bight,CHL,90,4440,0.4712,5657,8,0.11351,8.9
+german_bight,CHL,180,4440,0.5032,12078,21,0.08065,46.3
+german_bight,CHL,365,4440,0.3886,18905,29,0.07737,133.2
+german_bight,CHL,730,4440,0.3681,35790,40,0.06753,529.5
+german_bight,CHL,1096,4440,0.3965,57885,40,0.06812,1115.9
+atlantic_control,CHL,90,6912,0.2604,4862,7,0.12856,11.7
+atlantic_control,CHL,180,6912,0.3414,12741,13,0.08111,45.3
+atlantic_control,CHL,365,6912,0.2955,22363,17,0.06212,127.0
+atlantic_control,CHL,730,6912,0.2939,44507,29,0.05153,651.4
+atlantic_control,CHL,1096,6912,0.2984,67828,28,0.04551,1291.8

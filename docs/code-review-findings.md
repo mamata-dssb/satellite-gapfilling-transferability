@@ -69,9 +69,11 @@ json_file_path = 'random/json/9_11.json'
 
 Area 9, experiment 11, the configuration the paper says was tuned on area 9 and reused everywhere. The `random/` directory is not in the repository. Four plausible paths were checked, all 404.
 
-The final configuration therefore cannot be reproduced from the repository alone. The paper says the selected values are in Supplement Tables S1 and S2.
+The final configuration therefore cannot be reproduced from the repository alone.
 
-Needed: `sst`, `numit`, `alpha`, `filter_extent`, `rec`, `norm`, `nev`.
+**Partly recoverable.** The supplement was read on 17 November 2026 and Table S1 gives the three tuned DINEOF values: filter strength 7.6e-2, iterations 11, SST False, with a reported validation RMSLE of 0.12. So the tuned settings are obtainable, just not from the code archive.
+
+What remains missing is the JSON file itself. Its full set of keys is not documented anywhere we have read, so we cannot say what else it held beyond the three tuned values. Do not list its keys without reading the code that parses it.
 
 ## 5. A run script calls a filename that was never published
 

@@ -22,7 +22,7 @@ REGIONS = {"german_bight": "data/pft_german_bight.nc",
            "atlantic_control": "data/pft_atlantic_control.nc"}
 
 COLUMNS = ["region", "variable", "days", "pixels", "observed_fraction",
-           "cv_cells", "modes", "cv_rmsle", "seconds"]
+           "cv_cells", "modes", "max_modes", "cv_rmsle", "seconds"]
 
 
 def run_one(path, region, variable, days, max_modes, seed):
@@ -46,6 +46,7 @@ def run_one(path, region, variable, days, max_modes, seed):
         "observed_fraction": round(float((~np.isnan(matrix)).mean()), 4),
         "cv_cells": int(cv_mask.sum()),
         "modes": result["n_modes"],
+        "max_modes": max_modes,
         "cv_rmsle": round(float(result["cv_rmse"]), 5),
         "seconds": round(elapsed, 1),
     }
@@ -74,9 +75,12 @@ def main():
                               days, args.max_modes, args.seed)
                 handle.write(",".join(str(row[c]) for c in COLUMNS) + "\n")
                 handle.flush()
+                ceiling = " CEILING HIT, rerun with a higher --max-modes" \
+                    if row["modes"] == row["max_modes"] else ""
                 print(f"{region:17s} {args.variable:7s} {row['days']:5d} d  "
-                      f"modes {row['modes']:3d}  rmsle {row['cv_rmsle']:.4f}  "
-                      f"{row['seconds']:6.1f} s", flush=True)
+                      f"modes {row['modes']:3d}/{row['max_modes']:3d}  "
+                      f"rmsle {row['cv_rmsle']:.4f}  "
+                      f"{row['seconds']:6.1f} s{ceiling}", flush=True)
 
     print(f"\nwritten to {args.out}")
 

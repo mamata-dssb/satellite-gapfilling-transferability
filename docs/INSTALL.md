@@ -2,12 +2,15 @@
 
 This is research question 1. The point is not to get it working, it is to record what happens. A failed install is as good a result as a clean one, as long as the log is complete.
 
-| Who | Machine | Architecture | Graphics |
-|---|---|---|---|
-| Mamata | MacBook Pro 14-inch, Apple M4, 16 GB, macOS 26.6.2 | ARM64 | none usable, Apple silicon has no CUDA |
-| Judith | HP, Intel i5-10310U, 4 cores, 16 GB, Windows | x86-64 | Intel UHD, no CUDA |
-| Daniel | two Windows laptops | x86-64 | RTX 3060 6 GB, RTX 4060 8 GB |
-| AWI, for reference | AMD Epyc 7702, 64 cores | x86-64 | Nvidia A100 |
+| Who | Machine | Architecture | Graphics | Confirmed |
+|---|---|---|---|---|
+| Mamata | MacBook Pro 14-inch, Apple M4, 16 GB, macOS 26.6.2 | ARM64 | none usable, Apple silicon has no CUDA | yes |
+| Judith | HP, Intel i5-10310U at 1.70 GHz, 4 cores, 15.78 GB, Windows 11 Pro build 26200 | x86-64 | no Nvidia card | yes, from PowerShell on 17 Nov 2026 |
+| Daniel, laptop 1 | Victus by HP Gaming 15-fb3xxx, AMD Ryzen 9 8945HS, 8 cores and 16 threads, 16 GB, Windows 11 Home build 26300 | x86-64 | Radeon 780M integrated, plus a working CUDA device. `CUDA.functional()` returned true on 17 Nov 2026. Card model and VRAM not yet reported | yes, from msinfo32 and Julia on 17 Nov 2026 |
+| Daniel, laptop 2 | not yet reported | x86-64 | not confirmed | no |
+| AWI, for reference | AMD Epyc 7702, 64 cores | x86-64 | Nvidia A100 | from the paper, section 2.3 |
+
+Daniel's msinfo32 output reports **App Control for Business policy: Enforced**, and virtualisation based security running with Hypervisor enforced Code Integrity. That is the same class of policy that blocked `pip.exe` on the other Windows machine. Whether it blocks his install has not been tested and must not be assumed. If it does, that is two of three machines blocked by Windows policy rather than by anything about the pipeline, which would be a strong answer to research question 1.
 
 The three machines run two different processor architectures. Apple silicon is ARM64, the other two are x86-64. Scientific Python packages are built separately for each, and some have no ARM build at all, so the Mac install is the most informative of the three for research question 1.
 
@@ -28,11 +31,24 @@ Get-CimInstance Win32_ComputerSystem | Select TotalPhysicalMemory
 
 ## 2. Get the reference code
 
+Run this from the repository folder, not from `C:\WINDOWS\system32` or your home folder.
+
+macOS and Linux:
+
 ```bash
 bash scripts/fetch_reference_code.sh
 ```
 
-It clones their pipeline into `reference/`, which is gitignored, and prints the commit hash. Put that hash in the log.
+Windows PowerShell has no `bash`, so the script will not run there. Clone directly instead:
+
+```powershell
+mkdir reference
+git clone https://github.com/EhsanMehdipour/PFT_gapfilling.git reference/PFT_gapfilling
+cd reference/PFT_gapfilling
+git log -1 --format="%H %cd"
+```
+
+Either way the code lands in `reference/`, which is gitignored. Put the printed commit hash in the log.
 
 ## 3. Python environment
 
@@ -60,7 +76,7 @@ Mac:
 brew install gcc lapack netcdf-fortran
 ```
 
-Windows, through WSL2:
+Windows, through WSL2. Confirmed on 17 November 2026 that WSL is **not** present on a stock Windows 11 Pro machine, so this is an extra install of several GB before any pipeline work can begin. That cost is itself a research question 1 result, so record it.
 
 ```bash
 wsl --install -d Ubuntu
@@ -100,7 +116,16 @@ By the end we should be able to say which steps failed on all machines, which fa
 
 `3_3_processing (DINEOF_final).py` reads `random/json/9_11.json`, which is not in the repository. The selected values are published instead in Supplement Tables S1 and S2 of the paper, at `gmd.copernicus.org/articles/19/1619/2026/gmd-19-1619-2026-supplement.pdf`.
 
-The seven values are sst, numit, alpha, filter_extent, rec, norm, nev.
+Table S1 tunes three parameters and reports the error of the result. Read from the supplement on 17 November 2026:
+
+| Parameter | Description | Selection range | Chosen |
+|---|---|---|---|
+| a | Strength of filter | 5e-3 to 5e-1, log uniform | 7.6e-2 |
+| P | Number of iterations | 1 to 20 | 11 |
+| SST | Use SST in reconstruction | Boolean | False |
+| CV | RMSLE on the validation dataset | | 0.12 |
+
+One set of values, not one per region. See `docs/claims.md` C15.
 
 ## Settings already known
 

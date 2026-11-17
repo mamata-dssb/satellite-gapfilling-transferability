@@ -45,6 +45,10 @@ The Reprocessed product is a stable, quality-controlled archive that does not ch
 
 So the discrepancy is confirmed on both sides and at both levels. The paper describes the reprocessed product by dataset ID and by DOI. The code describes the near real time product by dataset ID and by DOI. These are different datasets, not different labels for the same one.
 
+**Important limit on this finding, added 17 November after reading the supplement.** Table S1 reports the chosen value of SST as **False**, so the selected configuration does not use sea surface temperature at all. See [C15](#c15-the-chosen-hyperparameters-read-from-the-supplement).
+
+This does not remove the defect, but it changes what the defect is. Do not claim the mismatch affected their published results, because on the chosen configuration it cannot have. The accurate claim is narrower and still worth making: two published documents describe different inputs for the same study, and discovering that the input was switched off requires reading a supplementary PDF that neither document points to. Anyone reproducing the work from the paper would have spent effort obtaining the wrong SST file before finding out it was unused.
+
 ---
 
 ## C2. No dependency in the Python environment is version pinned
@@ -244,3 +248,58 @@ This is live evidence of the problem the project is studying, found by downloadi
 Thirteen variables each: six phytoplankton products, their six uncertainties, and the quality flags.
 
 The grid snaps to the product resolution, so the German Bight box is returned as 5.5208 to 9.4792 east and 53.0208 to 55.9792 north.
+
+---
+
+## C15. The chosen hyperparameters, read from the supplement
+
+**Status: verified.** Read from the published supplement PDF on 17 November 2026, at gmd.copernicus.org/articles/19/1619/2026/gmd-19-1619-2026-supplement.pdf
+
+Table S1, DINEOF:
+
+| Parameter | Description | Selection range | Distribution | Optimal value |
+|---|---|---|---|---|
+| a | Strength of filter | 5e-3 to 5e-1 | Log-uniform | 7.6e-2 |
+| P | Number of iterations | 1 to 20 | Uniform | 11 |
+| SST | Use SST in reconstruction | Boolean | Uniform | False |
+| CV | RMSLE on the validation dataset | | | 0.12 |
+
+Table S2 lists eleven tuned DINCAE hyperparameters and also reports SST as False and a validation RMSLE of 0.12.
+
+**Correction to an earlier draft.** A message drafted on 17 November asked a teammate to retrieve `sst, numit, alpha, filter_extent, rec, norm, nev` from the supplement. Those names come from the code's `params.py`, not from the supplement, and the supplement does not contain most of them. Table S1 tunes three parameters, not seven.
+
+**One set of values, not one per region.** Both tables give a single optimal value per parameter. The hyperparameters were not tuned separately for each of their ten regions. That is directly relevant to research question 2: the original study already assumes one setting transfers across regions, and never tests it.
+
+---
+
+## C16. Our error compared against their published error
+
+**Status: verified** on both sides, with limits stated.
+
+Their reported validation error, Table S1 and Table S2: **RMSLE 0.12**.
+
+Ours, German Bight total chlorophyll, measured 17 November 2026:
+
+| Days | Patterns chosen | RMSLE | Runtime |
+|---|---|---|---|
+| 90 | 8 | 0.1135 | 8.9 s |
+| 180 | 21 | 0.0806 | 46.3 s |
+| 365 | 29 | 0.0774 | 133.2 s |
+
+**What can be claimed.** Our reimplementation, run on a laptop, reaches an error comparable to and then lower than the published figure.
+
+**What cannot be claimed.** This is not a like for like comparison. Different region, an area about eleven times smaller, a different cross-validation mask, and their 0.12 may be the error on the combined multivariate matrix rather than on chlorophyll alone. It is not evidence that our implementation is better than theirs. It is evidence that it is in the right range, which is what it was built to establish.
+
+---
+
+## C17. Their reconstruction applies a temporal filter, ours does not
+
+**Status: verified** from Table S1, and a difference from our implementation.
+
+Table S1 tunes "a, Strength of Filter" and selects 7.6e-2. DINEOF applies a filter over the time dimension, and that strength is a tuned setting in the original study.
+
+`scripts/dineof.py` applies no temporal filter. The iteration is plain truncated SVD with the number of patterns chosen by cross-validation.
+
+This is the same class of difference as C11. It must be stated as a known difference between our implementation and theirs, or implemented.
+
+Their `P`, number of iterations, is 11. Our iteration runs to a convergence tolerance of 1e-4 with a cap of 100, so the two are not directly comparable, and no claim should be made that they match.

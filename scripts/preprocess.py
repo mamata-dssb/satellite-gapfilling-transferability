@@ -33,7 +33,23 @@ def inspect(path):
     ds.close()
 
 
-def load(path, variable="CHL", log_transform=True, min_day_coverage=0.0):
+def choose_crop(target, n_lat, n_lon):
+    """Pick a centred sub grid whose pixel count is closest to target.
+
+    Used to match one region's usable pixel count to another's. Ties are broken
+    towards the shape of the full grid.
+    """
+    best_score, best = None, None
+    for a in range(1, n_lat + 1):
+        b = min(n_lon, max(1, int(round(target / a))))
+        score = (abs(a * b - target), abs(b / a - n_lon / n_lat))
+        if best_score is None or score < best_score:
+            best_score, best = score, (a, b)
+    return best
+
+
+def load(path, variable="CHL", log_transform=True, min_day_coverage=0.0,
+         crop=None):
     """Return a space by time matrix and the information needed to undo it.
 
     Rows are pixels, columns are days. Pixels that are missing on every day,
@@ -42,6 +58,9 @@ def load(path, variable="CHL", log_transform=True, min_day_coverage=0.0):
 
     min_day_coverage drops days holding less than that fraction of observations,
     as the original study does at 0.02. Default 0.0 keeps every day.
+
+    crop takes (n_lat, n_lon) and keeps only that centred block of the grid,
+    which is how two regions are brought to the same pixel count.
     """
     ds = xr.open_dataset(path)
     if variable not in ds.data_vars:
@@ -56,6 +75,23 @@ def load(path, variable="CHL", log_transform=True, min_day_coverage=0.0):
 
     space_dims = [d for d in dims if d != "time"]
     stacked = arr.transpose("time", *space_dims).values
+
+    coords = {d: ds[d].values for d in space_dims}
+    if crop is not None:
+        if len(space_dims) != 2:
+            ds.close()
+            raise ValueError(f"crop needs two space dimensions, got {space_dims}")
+        rows, cols = crop
+        full_rows, full_cols = stacked.shape[1], stacked.shape[2]
+        if rows > full_rows or cols > full_cols:
+            ds.close()
+            raise ValueError(f"crop {crop} is larger than the grid "
+                             f"({full_rows}, {full_cols})")
+        r0, c0 = (full_rows - rows) // 2, (full_cols - cols) // 2
+        stacked = stacked[:, r0:r0 + rows, c0:c0 + cols]
+        coords[space_dims[0]] = coords[space_dims[0]][r0:r0 + rows]
+        coords[space_dims[1]] = coords[space_dims[1]][c0:c0 + cols]
+
     n_time = stacked.shape[0]
     space_shape = stacked.shape[1:]
 
@@ -86,7 +122,8 @@ def load(path, variable="CHL", log_transform=True, min_day_coverage=0.0):
         "space_shape": space_shape,
         "kept": kept,
         "time": ds["time"].values,
-        "coords": {d: ds[d].values for d in space_dims},
+        "coords": coords,
+        "crop": crop,
         "n_nonpositive": n_nonpositive,
     }
     meta["time"] = meta["time"][days_kept]
@@ -118,6 +155,9 @@ def main():
     p.add_argument("--variable", default="CHL")
     p.add_argument("--no-log", action="store_true")
     p.add_argument("--min-day-coverage", type=float, default=0.0)
+    p.add_argument("--crop", type=int, nargs=2, default=None,
+                   metavar=("N_LAT", "N_LON"),
+                   help="keep only this centred block of the grid")
     a = p.parse_args()
 
     if a.inspect:
@@ -125,7 +165,8 @@ def main():
         return
 
     matrix, meta = load(a.path, a.variable, log_transform=not a.no_log,
-                        min_day_coverage=a.min_day_coverage)
+                        min_day_coverage=a.min_day_coverage,
+                        crop=tuple(a.crop) if a.crop else None)
     missing = float(np.isnan(matrix).mean())
     print(f"variable      {meta['variable']}")
     print(f"matrix        {matrix.shape[0]} pixels x {matrix.shape[1]} days")
@@ -138,7 +179,7 @@ def main():
 
 
 def load_stacked(path, variables=None, log_transform=True, min_day_coverage=0.0,
-                 normalise=False):
+                 normalise=False, crop=None):
     """Load several variables and stack them into one tall matrix.
 
     Each variable is centred on its own mean first, otherwise the offset
@@ -150,7 +191,7 @@ def load_stacked(path, variables=None, log_transform=True, min_day_coverage=0.0,
 
     blocks, metas = [], []
     for variable in variables:
-        matrix, meta = load(path, variable, log_transform=log_transform)
+        matrix, meta = load(path, variable, log_transform=log_transform, crop=crop)
         blocks.append(matrix)
         metas.append(meta)
 
