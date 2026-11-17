@@ -23,14 +23,14 @@ def build_truth(rng, n_space=600, n_time=200):
     return field + rng.normal(scale=NOISE, size=field.shape)
 
 
-def run_case(n_patches, seed=1):
+def run_case(gap_fraction, seed=1):
     rng = np.random.default_rng(seed)
     truth = build_truth(rng)
 
     gapped = truth.copy()
-    gapped[make_cloud_mask(gapped, n_patches, rng, 4, 10)] = np.nan
+    gapped[make_cloud_mask(gapped, gap_fraction, rng, 4, 10)] = np.nan
 
-    cv_mask = make_cloud_mask(gapped, 250, rng)
+    cv_mask = make_cloud_mask(gapped, 0.05, rng)
     result = dineof(gapped, cv_mask=cv_mask, max_modes=15)
 
     dineof_rmse = np.sqrt(np.mean((result["filled"][cv_mask] - truth[cv_mask]) ** 2))
@@ -52,8 +52,8 @@ def main():
     print(f"{'missing':>8} {'modes':>6} {'dineof':>8} {'baseline':>9} {'ratio':>7}")
 
     failures = []
-    for n_patches in (700, 1400, 2600, 4000):
-        r = run_case(n_patches)
+    for gap_fraction in (0.25, 0.45, 0.65, 0.80):
+        r = run_case(gap_fraction)
         ratio = r["baseline_rmse"] / r["dineof_rmse"]
         print(f"{r['missing']:7.1%} {r['modes']:6d} {r['dineof_rmse']:8.3f}"
               f" {r['baseline_rmse']:9.3f} {ratio:6.1f}x")

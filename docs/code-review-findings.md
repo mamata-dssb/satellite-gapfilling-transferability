@@ -1,4 +1,4 @@
-# Week 1 findings, from reading the code before installing anything
+# Findings from the source code review
 
 Source: `github.com/EhsanMehdipour/PFT_gapfilling`, files read 25 October 2026.
 
@@ -137,9 +137,9 @@ The paper's limitations state that neither model uses per-pixel input uncertaint
 
 ---
 
-## Summary for the report
+## Summary
 
-Five documented reproducibility defects, found by reading the source before installing anything:
+Five documented reproducibility defects, found by reading the published source:
 
 1. Paper and code name different input datasets
 2. No dependency versions pinned anywhere
@@ -149,10 +149,3 @@ Five documented reproducibility defects, found by reading the source before inst
 
 Research question 1 asks where the pipeline fails. So far the answer is: in its documentation, before anything is run.
 
----
-
-## Open action
-
-Download the supplement from
-`gmd.copernicus.org/articles/19/1619/2026/gmd-19-1619-2026-supplement.pdf`
-and read out Tables S1 and S2. Question 2 cannot start without those seven values.

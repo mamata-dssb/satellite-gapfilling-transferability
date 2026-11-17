@@ -15,6 +15,14 @@ Three questions:
 
 Questions 2 and 3 come from the limitations section of the original paper.
 
+## Who does what
+
+**Judith** — reproducibility. Attempt the install on her machine, keep `logs/failure_log.csv`, compare what breaks across machines.
+
+**Mamata** — the German Bight. Data, preprocessing, the reconstruction runs, and the transfer analysis between the two regions.
+
+**Daniel** — record length and computing cost. Timings, memory, and the GPU work on the RTX 4060.
+
 ## Layout
 
 ```
@@ -26,6 +34,20 @@ data/      gitignored, nothing here is committed
 ```
 
 Their pipeline is not copied in. `scripts/fetch_reference_code.sh` clones it into `reference/`, which is gitignored.
+
+## Scripts
+
+| Script | What it does |
+|---|---|
+| `download_data.py` | Fetches a region from Copernicus Marine. `--dry-run` reports without downloading, `--one-month` fetches a short slice |
+| `preprocess.py` | Opens a NetCDF and turns it into the pixels by days matrix the reconstruction needs. `--inspect` prints the file structure and missing rates |
+| `dineof.py` | The gap filling itself. Iterative SVD reconstruction with the number of patterns chosen by cross validation |
+| `run_reconstruction.py` | Runs the whole chain on one file and reports modes chosen, error and runtime. `--days N` limits the record length |
+| `test_dineof.py` | Checks the reconstruction recovers a known number of patterns at several gap levels. Run this before trusting any result |
+| `make_test_data.py` | Builds a synthetic NetCDF with the same structure as the real product, so the chain can be tested without a download |
+| `experiment_record_length.py` | Research question 3. Runs the reconstruction at increasing record lengths, writes `results/record_length.csv` |
+| `experiment_transfer.py` | Research question 2. Runs every variable in both regions, writes `results/transfer.csv` |
+| `fetch_reference_code.sh` | Clones the original pipeline into `reference/`, which is gitignored |
 
 ## Start here
 
@@ -45,7 +67,22 @@ python scripts/download_data.py --region 11 --one-month --dry-run
 
 ## Status
 
-Five reproducibility defects documented from reading the source, before installing anything. See `docs/week1-findings.md`.
+**Data.** Both regions downloaded 17 November 2026 from product version `202603`, 268 MB each, 25 April 2016 to 25 April 2019, thirteen variables. Grid is 72 latitude by 96 longitude, 1096 days.
+
+**Data availability, measured.**
+
+| Region | Total chlorophyll missing | Functional types missing |
+|---|---|---|
+| German Bight | 74.5 % | 87.8 % |
+| Atlantic control | 70.2 % | 89.0 % |
+
+Both regions are close to the 52 % and 82 % averages the original study reports, and close to each other, which is what the control design needs.
+
+**First reconstruction on real data.** German Bight, total chlorophyll, first 90 days: 4440 pixels after land removal, 47.1 % observed, 8 patterns selected, cross-validation RMSLE **0.1135**, 10 seconds.
+
+For comparison, Sirjacobs et al. reported RMSLE between 0.09 and 0.29 for total chlorophyll in the Southern North Sea, as quoted in the original paper's discussion. Our first run sits inside that published range.
+
+**Code review.** Five reproducibility defects documented before anything was installed. See `docs/code-review-findings.md`. Every claim is evidenced in `docs/claims.md`.
 
 1. The paper and the code name different sea surface temperature datasets
 2. No dependency version is pinned
@@ -55,7 +92,7 @@ Five reproducibility defects documented from reading the source, before installi
 
 Our own DINEOF implementation is in `scripts/dineof.py` and passes its test, recovering the correct number of patterns at up to 79 per cent missing data.
 
-Open: the baseline hyperparameters are in the paper supplement, not in the code archive.
+The selected hyperparameters are published in Supplement Tables S1 and S2 of the paper rather than in the code archive.
 
 ## Sources
 
@@ -69,4 +106,4 @@ Open: the baseline hyperparameters are in the paper supplement, not in the code 
 
 ## Licence
 
-Not yet set. The original pipeline is GPL-3.0. Nothing from it is copied here, so our scripts are not derivative works, but settle this with the supervisor before the repository is made public.
+Not set yet. The original pipeline is GPL-3.0, nothing from it is copied here. Settle with the supervisor before making the repository public.

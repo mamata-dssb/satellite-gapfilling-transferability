@@ -2,11 +2,14 @@
 
 This is research question 1. The point is not to get it working, it is to record what happens. A failed install is as good a result as a clean one, as long as the log is complete.
 
-| Who | Machine | Graphics |
-|---|---|---|
-| Mamata | see note below | none usable |
-| Judith | HP, i5-10310U, 16 GB | Intel UHD, no CUDA |
-| Daniel | two laptops | RTX 3060 6 GB, RTX 4060 8 GB |
+| Who | Machine | Architecture | Graphics |
+|---|---|---|---|
+| Mamata | MacBook Pro 14-inch, Apple M4, 16 GB, macOS 26.6.2 | ARM64 | none usable, Apple silicon has no CUDA |
+| Judith | HP, Intel i5-10310U, 4 cores, 16 GB, Windows | x86-64 | Intel UHD, no CUDA |
+| Daniel | two Windows laptops | x86-64 | RTX 3060 6 GB, RTX 4060 8 GB |
+| AWI, for reference | AMD Epyc 7702, 64 cores | x86-64 | Nvidia A100 |
+
+The three machines run two different processor architectures. Apple silicon is ARM64, the other two are x86-64. Scientific Python packages are built separately for each, and some have no ARM build at all, so the Mac install is the most informative of the three for research question 1.
 
 ## 1. Record your machine
 
@@ -93,13 +96,11 @@ One row per step, per person, per machine, in `logs/failure_log.csv`.
 
 By the end we should be able to say which steps failed on all machines, which failed on one, how long each stage took, and which package versions each person got. Those four things answer research question 1.
 
-## Blocking item
+## Baseline configuration
 
-`3_3_processing (DINEOF_final).py` reads `random/json/9_11.json`, which is not in the repository. Someone needs to download
+`3_3_processing (DINEOF_final).py` reads `random/json/9_11.json`, which is not in the repository. The selected values are published instead in Supplement Tables S1 and S2 of the paper, at `gmd.copernicus.org/articles/19/1619/2026/gmd-19-1619-2026-supplement.pdf`.
 
-`gmd.copernicus.org/articles/19/1619/2026/gmd-19-1619-2026-supplement.pdf`
-
-and read out Tables S1 and S2. We need sst, numit, alpha, filter_extent, rec, norm, nev.
+The seven values are sst, numit, alpha, filter_extent, rec, norm, nev.
 
 ## Settings already known
 
