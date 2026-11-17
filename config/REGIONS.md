@@ -26,6 +26,8 @@ DINEOF works by finding shared patterns, so a smaller box holds less to find. Id
 
 If anyone changes one box, change both.
 
-## Open question
+## Settled
 
-Is 4 by 3 degrees right, or should both be bigger? Bigger is a fairer comparison against their published results but costs compute in proportion to area. Settle this with Wilhelm before downloading, because changing it later means downloading again.
+4 by 3 degrees was kept. Both regions were downloaded on 17 November 2026, 268 MB each, 1096 days, product version 202603.
+
+Changing the size now means downloading again, and version 202603 retires on 24 November 2026, so a later download would not return the same data.

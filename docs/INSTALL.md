@@ -50,7 +50,7 @@ Expect trouble with cartopy and geopandas, which pull in GEOS and PROJ. If conda
 
 ## 4. DINEOF
 
-DINEOF is a compiled Fortran program, not a Python package. It is not in `requirements.txt` and the README does not mention building it.
+DINEOF is a compiled Fortran program, not a Python package. Their README does list it under Requirements with a link, but gives no build instructions, and it is absent from `requirements.txt` because it is not a Python package.
 
 Source: github.com/aida-alvera/DINEOF
 

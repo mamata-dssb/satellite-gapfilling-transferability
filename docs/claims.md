@@ -187,9 +187,20 @@ That is what `make_cloud_mask` does.
 
 > "In our study, the input matrix was constructed by combining multiple datasets of TChl a and five PFTs, resulting in the extended matrix Xe"
 
-They stack all six variables into one tall matrix and reconstruct them together, so a pattern visible in diatoms can help fill a gap in chlorophyll. Our implementation currently reconstructs one variable at a time.
+They stack all six variables into one tall matrix and reconstruct them together, so a pattern visible in diatoms can help fill a gap in chlorophyll.
 
-This is a real methodological difference and must be stated, or corrected by stacking the variables before reconstruction.
+**Implemented 17 November.** `preprocess.load_stacked` builds the stacked matrix and `experiment_transfer.py --stacked` reconstructs it in one run, scoring each variable separately. Each variable is centred on its own mean before stacking, otherwise the offset between variables dominates the leading pattern. Single variable mode is still the default, so the two can be compared.
+
+Correctness is verified. Stacking then splitting returns each variable unchanged to 2.2e-16, and both command line paths run end to end.
+
+**Whether stacking improves the result is unverified.** It has not been run on the real data. Two things are known and neither settles it:
+
+- On synthetic data the two modes score almost the same, within about 0.02 RMSLE either way. The synthetic file is built by `make_test_data.py`, which does not reproduce the real relationship between chlorophyll and the functional types, so this measures only that the code runs.
+- A separate synthetic test, where each variable was given three shared patterns and two of its own, made stacking clearly worse. That design is probably unrepresentative, because the real functional types partition total chlorophyll and so share far more structure than that test allowed.
+
+**Do not claim stacking helps, or that it hurts, until it has been run on the real regions.** The deciding run is `python scripts/experiment_transfer.py --days 365` against the same command with `--stacked`.
+
+Cost measured on the synthetic file, 40 days: six single runs took 56 s in total, the stacked run took 92 s. The stacked matrix is six times taller, so it is the more expensive mode.
 
 ---
 
@@ -199,7 +210,9 @@ This is a real methodological difference and must be stated, or corrected by sta
 
 > "The original satellite datasets initially spanned 1095 days across all regions. To improve the robustness of the reconstruction, days with less than 2 % data availability were excluded."
 
-Our preprocessing does not do this yet.
+**Implemented 17 November** as the `--min-day-coverage` option on `preprocess.py`, applied after land pixels are removed. Days below the threshold are dropped before reconstruction and reinserted as missing afterwards, so the output keeps the original shape. The round trip is exact to 1.0e-15.
+
+**How many days this removes from the real regions is not yet measured.** On the synthetic file it removed none, because `make_test_data.py` spreads the missing values evenly across days so every day clears 2 per cent. Real cloud cover is clustered in time, so the real count will differ. It must be read off a real run before being stated.
 
 ---
 

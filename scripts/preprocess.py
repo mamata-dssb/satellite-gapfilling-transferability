@@ -33,12 +33,15 @@ def inspect(path):
     ds.close()
 
 
-def load(path, variable="CHL", log_transform=True):
+def load(path, variable="CHL", log_transform=True, min_day_coverage=0.0):
     """Return a space by time matrix and the information needed to undo it.
 
     Rows are pixels, columns are days. Pixels that are missing on every day,
     which is land, are dropped. Values are log transformed by default because
     chlorophyll is log normally distributed.
+
+    min_day_coverage drops days holding less than that fraction of observations,
+    as the original study does at 0.02. Default 0.0 keeps every day.
     """
     ds = xr.open_dataset(path)
     if variable not in ds.data_vars:
@@ -67,9 +70,17 @@ def load(path, variable="CHL", log_transform=True):
 
     always_missing = np.isnan(matrix).all(axis=1)
     kept = ~always_missing
+    matrix = matrix[kept]
+
+    day_coverage = (~np.isnan(matrix)).mean(axis=0)
+    days_kept = day_coverage >= min_day_coverage
+    n_days_dropped = int((~days_kept).sum())
+    matrix = matrix[:, days_kept]
 
     meta = {
         "variable": variable,
+        "days_kept": days_kept,
+        "n_days_dropped": n_days_dropped,
         "log_transform": log_transform,
         "space_dims": space_dims,
         "space_shape": space_shape,
@@ -78,17 +89,21 @@ def load(path, variable="CHL", log_transform=True):
         "coords": {d: ds[d].values for d in space_dims},
         "n_nonpositive": n_nonpositive,
     }
+    meta["time"] = meta["time"][days_kept]
     ds.close()
-    return matrix[kept], meta
+    return matrix, meta
 
 
 def restore(matrix, meta):
     """Put a space by time matrix back into a time by latitude by longitude array."""
     n_space = int(np.prod(meta["space_shape"]))
-    n_time = matrix.shape[1]
+    days_kept = meta["days_kept"]
+    n_time = len(days_kept)
 
     full = np.full((n_space, n_time), np.nan)
-    full[meta["kept"]] = matrix
+    rows = np.where(meta["kept"])[0]
+    cols = np.where(days_kept)[0]
+    full[np.ix_(rows, cols)] = matrix
 
     if meta["log_transform"]:
         full = 10.0 ** full
@@ -102,13 +117,15 @@ def main():
     p.add_argument("--inspect", action="store_true")
     p.add_argument("--variable", default="CHL")
     p.add_argument("--no-log", action="store_true")
+    p.add_argument("--min-day-coverage", type=float, default=0.0)
     a = p.parse_args()
 
     if a.inspect:
         inspect(a.path)
         return
 
-    matrix, meta = load(a.path, a.variable, log_transform=not a.no_log)
+    matrix, meta = load(a.path, a.variable, log_transform=not a.no_log,
+                        min_day_coverage=a.min_day_coverage)
     missing = float(np.isnan(matrix).mean())
     print(f"variable      {meta['variable']}")
     print(f"matrix        {matrix.shape[0]} pixels x {matrix.shape[1]} days")
@@ -116,6 +133,68 @@ def main():
     print(f"missing       {missing:.1%}")
     if meta["n_nonpositive"]:
         print(f"dropped       {meta['n_nonpositive']} non positive values, log is undefined for these")
+    if meta["n_days_dropped"]:
+        print(f"days dropped  {meta['n_days_dropped']} below the coverage threshold")
+
+
+def load_stacked(path, variables=None, log_transform=True, min_day_coverage=0.0,
+                 normalise=False):
+    """Load several variables and stack them into one tall matrix.
+
+    Each variable is centred on its own mean first, otherwise the offset
+    between variables dominates the leading pattern. normalise additionally
+    divides each by its own standard deviation.
+    """
+    if variables is None:
+        variables = ["CHL", "DIATO", "DINO", "HAPTO", "GREEN", "PROKAR"]
+
+    blocks, metas = [], []
+    for variable in variables:
+        matrix, meta = load(path, variable, log_transform=log_transform)
+        blocks.append(matrix)
+        metas.append(meta)
+
+    lengths = {m.shape[1] for m in blocks}
+    if len(lengths) != 1:
+        raise ValueError(f"variables have different lengths: {lengths}")
+
+    centres, scales = [], []
+    for i, matrix in enumerate(blocks):
+        centre = np.nanmean(matrix)
+        scale = np.nanstd(matrix) if normalise else 1.0
+        if not np.isfinite(scale) or scale == 0:
+            scale = 1.0
+        blocks[i] = (matrix - centre) / scale
+        centres.append(float(centre))
+        scales.append(float(scale))
+
+    stacked = np.vstack(blocks)
+
+    day_coverage = (~np.isnan(stacked)).mean(axis=0)
+    days_kept = day_coverage >= min_day_coverage
+    stacked = stacked[:, days_kept]
+
+    meta = {
+        "variables": list(variables),
+        "sizes": [m.shape[0] for m in blocks],
+        "centres": centres,
+        "scales": scales,
+        "per_variable": metas,
+        "days_kept": days_kept,
+        "n_days_dropped": int((~days_kept).sum()),
+        "log_transform": log_transform,
+    }
+    return stacked, meta
+
+
+def split_stacked(matrix, meta):
+    """Split a stacked matrix back into one array per variable, undoing the centring."""
+    out, start = {}, 0
+    for name, size, centre, scale in zip(meta["variables"], meta["sizes"],
+                                         meta["centres"], meta["scales"]):
+        out[name] = matrix[start:start + size] * scale + centre
+        start += size
+    return out
 
 
 if __name__ == "__main__":

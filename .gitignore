@@ -1,13 +1,24 @@
+# Data. Never commit these. Each region file is about 268 MB.
 data/*
 !data/.gitkeep
 *.nc
 *.nc4
 *.zip
+
+# The original pipeline, cloned by scripts/fetch_reference_code.sh
 reference/
+
+# Python
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 .venv/
+env_*.txt.bak
+
+# Credentials. The Copernicus toolbox writes these.
 .copernicusmarine/
+*.netrc
+
+# OS
 .DS_Store
 Thumbs.db

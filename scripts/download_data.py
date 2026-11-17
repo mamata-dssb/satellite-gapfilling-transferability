@@ -8,9 +8,11 @@ Usage:
     python scripts/download_data.py --region 11 --one-month
     python scripts/download_data.py --region 11
 
-Written against copernicusmarine 2.5.0. Variable names are taken from the
-original pipeline's params.py and have not been checked against the live
-catalogue. Run --dry-run before the real download.
+Written against copernicusmarine 2.5.0. Variable names were taken from the
+original pipeline's params.py and confirmed against the live catalogue by a
+successful download of both regions on 17 November 2026, product version
+202603. That version retires on 24 November 2026, after which this script will
+return a different version of the same dataset ID.
 """
 
 import argparse

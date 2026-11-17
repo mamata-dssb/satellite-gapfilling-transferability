@@ -45,6 +45,9 @@ def build(lon_range, lat_range, start, n_days, missing_fraction, seed):
         field = values.reshape(n_lat, n_lon, n_time).transpose(2, 0, 1).copy()
         field *= (1.0 - i * 0.12)
 
+        # Clouds are spread evenly over days here. Real cloud cover is clustered
+        # in time, so this file cannot be used to test anything that depends on
+        # some days being much emptier than others.
         clouds = rng.random((n_time, n_lat, n_lon)) < missing_fraction
         field[clouds] = np.nan
         field[:, land] = np.nan

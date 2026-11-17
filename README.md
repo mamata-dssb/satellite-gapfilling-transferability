@@ -46,7 +46,7 @@ Their pipeline is not copied in. `scripts/fetch_reference_code.sh` clones it int
 | `test_dineof.py` | Checks the reconstruction recovers a known number of patterns at several gap levels. Run this before trusting any result |
 | `make_test_data.py` | Builds a synthetic NetCDF with the same structure as the real product, so the chain can be tested without a download |
 | `experiment_record_length.py` | Research question 3. Runs the reconstruction at increasing record lengths, writes `results/record_length.csv` |
-| `experiment_transfer.py` | Research question 2. Runs every variable in both regions, writes `results/transfer.csv` |
+| `experiment_transfer.py` | Research question 2. Runs every variable in both regions, writes `results/transfer.csv`. `--stacked` reconstructs all six variables together in one matrix, the way the original study does |
 | `fetch_reference_code.sh` | Clones the original pipeline into `reference/`, which is gitignored |
 
 ## Start here
