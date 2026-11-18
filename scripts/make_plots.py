@@ -16,6 +16,8 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import median as median_of
 
+import numpy as np
+
 try:
     import matplotlib
     matplotlib.use("Agg")
@@ -37,8 +39,16 @@ INK_MUTED = "#898781"
 GRID = "#e1e0d9"
 AXIS = "#c3c2b7"
 
-COLOURS = {"german_bight": "#2a78d6", "atlantic_control": "#eb6834"}
-LABELS = {"german_bight": "German Bight", "atlantic_control": "Atlantic control"}
+COLOURS = {"german_bight": "#2a78d6",
+           "atlantic_control": "#eb6834",
+           "atlantic_lat_matched": "#1baf7a"}
+LABELS = {"german_bight": "German Bight",
+          "atlantic_control": "Atlantic, study matched",
+          "atlantic_lat_matched": "Atlantic, latitude matched"}
+# Two lines, so three region names fit side by side on an axis.
+SHORT_LABELS = {"german_bight": "German\nBight",
+                "atlantic_control": "Atlantic\nstudy matched",
+                "atlantic_lat_matched": "Atlantic\nlatitude matched"}
 
 VARIABLE_ORDER = ["CHL", "DIATO", "DINO", "HAPTO", "GREEN", "PROKAR"]
 
@@ -88,7 +98,7 @@ def plot_record_length(rows, out):
          "Longer records reconstruct better",
          "Most of the gain arrives by 180 days"),
         (fig.add_subplot(1, 2, 2), "modes", "Patterns selected",
-         "The open ocean converges, the coast does not",
+         "The coast needs more patterns at every record length",
          "Patterns the reconstruction needs to describe the water"),
     ]
 
@@ -166,11 +176,13 @@ def plot_transfer(rows, out, days):
     for r in rows:
         by_variable[r["variable"]][r["region"]] = r
 
-    variables = [v for v in VARIABLE_ORDER if len(by_variable.get(v, {})) == 2]
+    present = sorted({r["region"] for r in rows},
+                     key=lambda x: (x != "german_bight", x))
+    variables = [v for v in VARIABLE_ORDER if len(by_variable.get(v, {})) > 1]
     variables += sorted(v for v in by_variable
-                        if v not in VARIABLE_ORDER and len(by_variable[v]) == 2)
+                        if v not in VARIABLE_ORDER and len(by_variable[v]) > 1)
     if not variables:
-        print("transfer: no variable has both regions yet, skipping")
+        print("transfer: no variable has more than one region yet, skipping")
         return
 
     fig = new_figure(11, 0.45 * len(variables) + 2.0)
@@ -189,15 +201,19 @@ def plot_transfer(rows, out, days):
         for i, variable in enumerate(variables):
             pair = by_variable[variable]
             values = {reg: float(row[field]) for reg, row in pair.items()}
-            ax.plot(list(values.values()), [i, i], color=AXIS,
-                    linewidth=2, zorder=2, solid_capstyle="round")
+            # One rule spanning every region present, then a dot per region.
+            ax.plot([min(values.values()), max(values.values())], [i, i],
+                    color=AXIS, linewidth=2, zorder=2, solid_capstyle="round")
             for region, value in values.items():
                 capped = hit_ceiling(pair[region])
                 colour = COLOURS.get(region, INK_SECOND)
-                ax.plot([value], [i], marker="o", markersize=8, zorder=4,
+                # A surface coloured ring keeps overlapping dots readable,
+                # which matters most where two regions agree closely.
+                ax.plot([value], [i], marker="o", markersize=9, zorder=4,
                         color=colour,
                         markerfacecolor=SURFACE if capped else colour,
-                        markeredgecolor=colour, markeredgewidth=2)
+                        markeredgecolor=colour if capped else SURFACE,
+                        markeredgewidth=2 if capped else 1.5)
 
         ax.set_yticks(range(len(variables)))
         ax.set_yticklabels(variables, color=INK_SECOND, fontsize=10)
@@ -207,10 +223,11 @@ def plot_transfer(rows, out, days):
         ax.margins(x=0.14, y=0.08)
 
     handles = [plt.Line2D([], [], marker="o", linestyle="", markersize=8,
-                          color=COLOURS[r], label=LABELS[r])
-               for r in ("german_bight", "atlantic_control") if r in COLOURS]
+                          color=COLOURS.get(r, INK_SECOND),
+                          label=LABELS.get(r, r))
+               for r in present]
     legend = fig.legend(handles=handles, loc="upper center", ncol=2,
-                        frameon=False, fontsize=9, bbox_to_anchor=(0.5, 1.02))
+                        frameon=False, fontsize=11, bbox_to_anchor=(0.5, 1.07))
     for text in legend.get_texts():
         text.set_color(INK_SECOND)
 
@@ -234,15 +251,13 @@ def plot_seeds(rows, out):
         print("seeds: nothing to plot, skipping")
         return
 
-    fig = new_figure(11, 4.0)
+    fig = new_figure(13, 4.6)
     panels = [
         (fig.add_subplot(1, 2, 1), "cv_rmsle", "Cross-validation RMSLE",
          "Error across cross-validation masks"),
         (fig.add_subplot(1, 2, 2), "modes", "Patterns selected",
          "Patterns across cross-validation masks"),
     ]
-
-    rng_offsets = [-0.06, -0.02, 0.02, 0.06]
 
     for ax, field, ylabel, title in panels:
         style(ax)
@@ -252,23 +267,29 @@ def plot_seeds(rows, out):
         for i, region in enumerate(regions):
             values = by_region[region][field]
             colour = COLOURS.get(region, INK_SECOND)
+            spread = np.linspace(-0.09, 0.09, len(values)) if len(values) > 1 \
+                else [0.0]
             for j, value in enumerate(values):
-                ax.plot([i + rng_offsets[j % len(rng_offsets)]], [value],
+                ax.plot([i + spread[j]], [value],
                         marker="o", markersize=7, color=colour, alpha=0.75,
                         markeredgecolor=SURFACE, markeredgewidth=1, zorder=3)
             median = median_of(values)
-            ax.plot([i - 0.17, i + 0.17], [median, median], color=colour,
+            ax.plot([i - 0.2, i + 0.2], [median, median], color=colour,
                     linewidth=2.5, zorder=4, solid_capstyle="round")
-            ax.annotate(f"median {median:.4g}", (i + 0.2, median),
-                        textcoords="offset points", xytext=(4, 0),
-                        color=INK_SECOND, fontsize=9, va="center")
+            # Above the line rather than beside it, so three medians on one
+            # axis cannot collide with each other.
+            text = f"{median:.4f}" if median < 1 else f"{median:g}"
+            ax.annotate(text, (i, median), textcoords="offset points",
+                        xytext=(0, 9), ha="center", color=INK_SECOND,
+                        fontsize=12, fontweight="bold")
 
         ax.set_xticks(range(len(regions)))
-        ax.set_xticklabels([LABELS.get(r, r) for r in regions],
-                           color=INK_SECOND, fontsize=10)
-        ax.set_ylabel(ylabel, color=INK_SECOND, fontsize=10)
-        ax.set_title(title, color=INK, fontsize=11, loc="left", pad=10)
-        ax.margins(x=0.32, y=0.16)
+        ax.set_xticklabels([SHORT_LABELS.get(r, LABELS.get(r, r))
+                            for r in regions], color=INK_SECOND, fontsize=12)
+        ax.set_ylabel(ylabel, color=INK_SECOND, fontsize=12)
+        ax.set_title(title, color=INK, fontsize=14, loc="left", pad=12,
+                     fontweight="bold")
+        ax.margins(x=0.18, y=0.20)
 
     fig.tight_layout()
     save(fig, out)

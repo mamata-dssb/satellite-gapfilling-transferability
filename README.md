@@ -81,11 +81,11 @@ A third region was added because regions 11 and 12 differ in latitude as well as
 
 The two open ocean boxes are five degrees of latitude apart and differ by 2.8 per cent, which is not significant on either test (Wilcoxon p = 0.094, paired t p = 0.108). The German Bight differs from both by more than 118 per cent, in the same direction for every variable. Latitude does not explain the difference.
 
-These figures come from one cross-validation mask per variable. Repeats over ten masks are in `results/seeds.csv`.
+Those figures use one cross-validation mask per variable. Repeating total chlorophyll over ten masks per region, the German Bight median error is 0.0747 against 0.0568 and 0.0567 for the two Atlantic boxes, and the distributions do not overlap: the German Bight's best mask is worse than either Atlantic's worst. See `results/seeds.csv`.
 
-**Question 3, record length.** German Bight total chlorophyll: RMSLE falls from 0.1135 at 90 days to 0.0659 at 1096 days, and the patterns needed rise from 8 to 48. Most of the gain arrives by 180 days. The open Atlantic settles at around 28 patterns while the German Bight is still rising at three years.
+**Question 3, record length.** German Bight total chlorophyll: RMSLE falls from 0.1135 at 90 days to 0.0659 at 1096 days, and the patterns needed rise from 8 to 48. Most of the gain arrives by 180 days. The German Bight needs more patterns than either Atlantic box at every record length, ending at 48 against 28 and 32.
 
-**Stacking.** The original study reconstructs all six variables in one matrix. Doing that on our data was worse in 18 of 18 comparisons. See `docs/claims.md` C11, including what has not been tested.
+**Stacking.** The original study reconstructs all six variables in one matrix. Doing that on our data was worse in 36 of 36 comparisons, across three regions and both variants, with each variable centred only and centred then rescaled. See `docs/claims.md` C11 for the scope of that result.
 
 **Data availability, measured.**
 

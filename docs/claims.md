@@ -450,3 +450,71 @@ The held-out cell count is produced by the random mask, so its agreement shows t
 **What this does not support.** It is one run per machine on synthetic data, not on the satellite product. It tests our implementation, not the original pipeline, which did not install on either student machine. It does not show that any other DINEOF implementation would agree with ours.
 
 **A correction.** An earlier comparison in this project claimed the MacBook was about 1.8 times slower than the development container. That compared a 365 day run on real data against a 365 day run on synthetic data of a different size, which is not a comparison. On identical input the MacBook is 4.5 times faster.
+---
+
+## C21. The default SVD driver fails to converge at our largest problem size
+
+**Status: verified** by the failure and by the fix, 18 November 2026.
+
+Reconstructing the latitude matched Atlantic region over the full 1096 day record, a 6912 by 1096 matrix, raised:
+
+```
+numpy.linalg.LinAlgError: SVD did not converge
+```
+
+inside `_iterate` in `scripts/dineof.py`. How far into the run it failed was not recorded. The same region at 90, 180, 365 and 730 days completed normally, as did both other regions at 1096 days, so it appeared only at the largest size.
+
+The numpy documentation for `linalg.svd` states under Notes:
+
+> "The decomposition is performed using LAPACK routine `_gesdd`."
+
+and under Raises:
+
+> "LinAlgError: If SVD computation does not converge."
+
+`scipy.linalg.svd` accepts `lapack_driver="gesvd"`, the older QR iteration routine, which is slower and converges in cases where the divide and conquer routine does not.
+
+**Fix.** `_svd` in `scripts/dineof.py` now tries numpy first and falls back to `gesvd` on `LinAlgError`. It also raises a clear error if the matrix holds non-finite values, which would mean the iteration had diverged rather than the solver having failed.
+
+Checked on a random 300 by 80 matrix: both drivers return the same singular values to machine precision, and `scripts/test_dineof.py` still recovers the correct pattern count at every gap level after the change.
+
+**Why this belongs in research question 1.** The failure appeared only at the largest problem size and only on real data. It is not a defect in the method or in the original pipeline, and it would not be seen by anyone testing on a small subset. It is the kind of obstacle a reproduction attempt meets on an ordinary machine.
+
+---
+
+## C22. The documented environment cannot run the next documented command
+
+**Status: verified** on a second machine, 18 November 2026, recorded in `logs/failure_log.csv`.
+
+Their README gives these two steps in order:
+
+```
+mamba create --name PFT_gapfilling -c conda-forge --file requirements.txt
+pip install git+https://github.com/OceanOptics/pylr2.git
+```
+
+`requirements.txt` holds thirteen entries and `pip` is not among them, see [C2](#c2-no-dependency-in-the-python-environment-is-version-pinned). The environment is therefore created without pip:
+
+> `C:\Users\judit\miniforge3\envs\PFT_gapfilling\python.exe: No module named pip`
+
+The second command still succeeds, because it runs whichever pip is on PATH. On the machine tested that was the system Python 3.12, so pylr2 0.1.1 was installed outside the environment that needs it. Nothing reported a problem.
+
+`pylr2` provides the Type II regression used in their matchup validation. Following the published instructions exactly leaves it absent from the environment that runs that validation, and the failure surfaces much later as an import error with no obvious cause.
+
+**A second, independent consequence, 18 November 2026.** Opening the first preprocessing notebook in PyCharm with that environment selected failed before any cell ran:
+
+```
+ImportError: No module named pip
+Process finished with exit code 4
+```
+
+PyCharm installs its own notebook support package with pip. With no pip in the environment, their notebooks cannot be run from that IDE at all. So one omission from `requirements.txt` produces two unrelated failures: a required package silently installed into the wrong interpreter, and the published notebooks unable to start.
+
+**A related consequence of C2.** The environment resolved to **Python 3.14.10**. The files in the Zenodo archive are dated 21 February 2025. `requirements.txt` pins nothing, including the Python version, so the solver supplied whatever was newest at install time. Which interpreter the authors used is not recorded anywhere we have found, so a reproduction cannot match it. Whether their code runs under 3.14 is not yet known.
+
+**Two smaller findings from the same attempt.**
+
+- `mamba activate` fails with "Shell not initialized" until `mamba shell init` is run. `conda activate` works. The error message explains the fix, so this costs time rather than blocking.
+- The environment itself builds correctly. 245 packages resolved, including cartopy and geopandas, and all three import checks in Section 6 of `docs/INSTALL.md` passed.
+
+**What this changes about research question 1.** The Python environment is not the barrier. It builds. The barriers are that the first command names a tool the instructions never tell you to install, that the resulting environment cannot run the second command as written, and that DINEOF remains out of reach on Windows without a Linux subsystem.
