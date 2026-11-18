@@ -6,9 +6,11 @@ This is research question 1. The point is not to get it working, it is to record
 |---|---|---|---|---|
 | Mamata | MacBook Pro 14-inch, Apple M4, 16 GB, macOS 26.6.2 | ARM64 | none usable, Apple silicon has no CUDA | yes |
 | Judith | HP, Intel i5-10310U at 1.70 GHz, 4 cores, 15.78 GB, Windows 11 Pro build 26200 | x86-64 | no Nvidia card | yes, from PowerShell on 17 Nov 2026 |
-| Daniel, laptop 1 | Victus by HP Gaming 15-fb3xxx, AMD Ryzen 9 8945HS, 8 cores and 16 threads, 16 GB, Windows 11 Home build 26300 | x86-64 | Radeon 780M integrated, plus a working CUDA device. `CUDA.functional()` returned true on 17 Nov 2026. Card model and VRAM not yet reported | yes, from msinfo32 and Julia on 17 Nov 2026 |
+| Daniel, laptop 1 | Victus by HP Gaming 15-fb3xxx, AMD Ryzen 9 8945HS, 8 cores and 16 threads, 16 GB, Windows 11 Home build 26300 | x86-64 | Radeon 780M integrated, plus **NVIDIA GeForce RTX 4060 Laptop GPU, 7.996 GiB, sm_89**. CUDA runtime 13.1, driver 592.82.0, Julia 1.13.4, CUDA.jl 5.11.3. `CUDA.functional()` true | yes, from msinfo32 and `CUDA.versioninfo()` on 18 Nov 2026 |
 | Daniel, laptop 2 | not yet reported | x86-64 | not confirmed | no |
 | AWI, for reference | AMD Epyc 7702, 64 cores | x86-64 | Nvidia A100 | from the paper, section 2.3 |
+
+`using CUDA` prints a warning that CUDA.jl was precompiled for 13.2.0 while the installed runtime is 13.1.0. It is not blocking: `CUDA.functional()` returns true and `CUDA.versioninfo()` successfully queries the driver and device. Whether a GPU computation returns a correct result has not been confirmed.
 
 Daniel's msinfo32 output reports **App Control for Business policy: Enforced**, and virtualisation based security running with Hypervisor enforced Code Integrity. That is the same class of policy that blocked `pip.exe` on the other Windows machine. Whether it blocks his install has not been tested and must not be assumed. If it does, that is two of three machines blocked by Windows policy rather than by anything about the pipeline, which would be a strong answer to research question 1.
 

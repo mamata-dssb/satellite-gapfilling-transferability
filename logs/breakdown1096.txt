@@ -1,0 +1,26 @@
+german_bight CHL 1096d  modes 48/80  overall rmsle 0.0659  1415 s
+
+  by month
+   month    cells     rmsle  median |err|
+     Jan     2497    0.0674        0.0324
+     Feb     4112    0.0468        0.0237
+     Mar     4357    0.0457        0.0217
+     Apr     6417    0.0824        0.0399
+     May     6755    0.0806        0.0421
+     Jun     5305    0.0595        0.0326
+     Jul     7065    0.0649        0.0333
+     Aug     6641    0.0594        0.0302
+     Sep     5783    0.0581        0.0261
+     Oct     4124    0.0548        0.0253
+     Nov     3982    0.0790        0.0357
+     Dec      847    0.0802        0.0365
+
+  by distance from the coast, km
+         km    cells     rmsle  median |err|
+       3-16     9935    0.0726        0.0334
+      16-40    11883    0.0694        0.0321
+      40-69    11572    0.0628        0.0312
+     69-109    11515    0.0600        0.0297
+       109+    11525    0.0632        0.0290
+
+written to results/error_breakdown.csv
