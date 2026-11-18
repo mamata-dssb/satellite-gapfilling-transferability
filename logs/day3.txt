@@ -1,0 +1,48 @@
+atlantic_control  CHL      1096 d  modes  28/ 80  rmsle 0.0455  1295.9 s
+
+written to results/record_length_cap80.csv
+atlantic_lat_matched CHL        90 d  modes   7/ 80  rmsle 0.1050    11.3 s
+atlantic_lat_matched CHL       180 d  modes  12/ 80  rmsle 0.0795    41.9 s
+atlantic_lat_matched CHL       365 d  modes  18/ 80  rmsle 0.0609   131.4 s
+atlantic_lat_matched CHL       730 d  modes  20/ 80  rmsle 0.0570   470.2 s
+Traceback (most recent call last):
+  File "/Users/rakeshlad4848/satellite-gapfilling-transferability/scripts/experiment_record_length.py", line 94, in <module>
+    main()
+    ~~~~^^
+  File "/Users/rakeshlad4848/satellite-gapfilling-transferability/scripts/experiment_record_length.py", line 79, in main
+    row = run_one(REGIONS[region], region, args.variable,
+                  days, args.max_modes, args.seed)
+  File "/Users/rakeshlad4848/satellite-gapfilling-transferability/scripts/experiment_record_length.py", line 43, in run_one
+    result = dineof(matrix, cv_mask=cv_mask, max_modes=max_modes)
+  File "/Users/rakeshlad4848/satellite-gapfilling-transferability/scripts/dineof.py", line 73, in dineof
+    field, iters = _iterate(Xc, fit_valid, k, field, max_iter, tol)
+                   ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/rakeshlad4848/satellite-gapfilling-transferability/scripts/dineof.py", line 21, in _iterate
+    U, s, Vt = np.linalg.svd(F, full_matrices=False)
+               ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/rakeshlad4848/satellite-gapfilling-transferability/.venv/lib/python3.14/site-packages/numpy/linalg/_linalg.py", line 1840, in svd
+    u, s, vh = gufunc(a, signature=signature)
+               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/rakeshlad4848/satellite-gapfilling-transferability/.venv/lib/python3.14/site-packages/numpy/linalg/_linalg.py", line 153, in _raise_linalgerror_svd_nonconvergence
+    raise LinAlgError("SVD did not converge")
+numpy.linalg.LinAlgError: SVD did not converge
+german_bight      stacked_norm CHL       365 d    4440 px  crop    none  observed 38.9%  modes  11/ 80  rmsle 0.1133   320.6 s
+german_bight      stacked_norm DIATO     365 d    4418 px  crop    none  observed 18.0%  modes  11/ 80  rmsle 0.4066   320.6 s
+german_bight      stacked_norm DINO      365 d    4418 px  crop    none  observed 18.0%  modes  11/ 80  rmsle 0.3296   320.6 s
+german_bight      stacked_norm HAPTO     365 d    4418 px  crop    none  observed 18.0%  modes  11/ 80  rmsle 0.3430   320.6 s
+german_bight      stacked_norm GREEN     365 d    4418 px  crop    none  observed 18.0%  modes  11/ 80  rmsle 0.2503   320.6 s
+german_bight      stacked_norm PROKAR    365 d    4418 px  crop    none  observed 18.0%  modes  11/ 80  rmsle 0.0936   320.6 s
+atlantic_control  stacked_norm CHL       365 d    4440 px  crop   60x74  observed 29.2%  modes   6/ 80  rmsle 0.0815   188.0 s
+atlantic_control  stacked_norm DIATO     365 d    4440 px  crop   60x74  observed 10.0%  modes   6/ 80  rmsle 0.1582   188.0 s
+atlantic_control  stacked_norm DINO      365 d    4440 px  crop   60x74  observed 10.0%  modes   6/ 80  rmsle 0.1361   188.0 s
+atlantic_control  stacked_norm HAPTO     365 d    4440 px  crop   60x74  observed 10.0%  modes   6/ 80  rmsle 0.1690   188.0 s
+atlantic_control  stacked_norm GREEN     365 d    4440 px  crop   60x74  observed 10.0%  modes   6/ 80  rmsle 0.1178   188.0 s
+atlantic_control  stacked_norm PROKAR    365 d    4440 px  crop   60x74  observed 10.0%  modes   6/ 80  rmsle 0.0593   188.0 s
+atlantic_lat_matched stacked_norm CHL       365 d    4440 px  crop   60x74  observed 24.2%  modes   7/ 80  rmsle 0.0780   212.1 s
+atlantic_lat_matched stacked_norm DIATO     365 d    4440 px  crop   60x74  observed 10.2%  modes   7/ 80  rmsle 0.1409   212.1 s
+atlantic_lat_matched stacked_norm DINO      365 d    4440 px  crop   60x74  observed 10.2%  modes   7/ 80  rmsle 0.1293   212.1 s
+atlantic_lat_matched stacked_norm HAPTO     365 d    4440 px  crop   60x74  observed 10.2%  modes   7/ 80  rmsle 0.1778   212.1 s
+atlantic_lat_matched stacked_norm GREEN     365 d    4440 px  crop   60x74  observed 10.2%  modes   7/ 80  rmsle 0.1206   212.1 s
+atlantic_lat_matched stacked_norm PROKAR    365 d    4440 px  crop   60x74  observed 10.2%  modes   7/ 80  rmsle 0.0623   212.1 s
+
+written to results/transfer.csv

@@ -10,6 +10,23 @@ method can be run without the original Fortran build.
 import numpy as np
 
 
+def _svd(F):
+    """Thin SVD, falling back to a slower driver when the fast one fails.
+
+    numpy uses LAPACK gesdd, which occasionally fails to converge on large
+    matrices. gesvd is slower and more robust and returns the same
+    decomposition. Observed on a 6912 by 1096 real matrix, 18 November 2026.
+    """
+    if not np.all(np.isfinite(F)):
+        raise ValueError("matrix holds non-finite values before the SVD, "
+                         "the iteration has diverged")
+    try:
+        return np.linalg.svd(F, full_matrices=False)
+    except np.linalg.LinAlgError:
+        from scipy.linalg import svd as scipy_svd
+        return scipy_svd(F, full_matrices=False, lapack_driver="gesvd")
+
+
 def _iterate(X, fit_valid, n_modes, init, max_iter, tol):
     F = init.copy()
     F[fit_valid] = X[fit_valid]
@@ -18,7 +35,7 @@ def _iterate(X, fit_valid, n_modes, init, max_iter, tol):
     iterations = 0
 
     for iterations in range(1, max_iter + 1):
-        U, s, Vt = np.linalg.svd(F, full_matrices=False)
+        U, s, Vt = _svd(F)
         reconstruction = (U[:, :n_modes] * s[:n_modes]) @ Vt[:n_modes]
         F = np.where(fit_valid, X, reconstruction)
 

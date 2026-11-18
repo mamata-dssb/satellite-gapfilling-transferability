@@ -210,34 +210,36 @@ They stack all six variables into one tall matrix and reconstruct them together,
 
 Correctness is verified. Stacking then splitting returns each variable unchanged to 2.2e-16, and both command line paths run end to end.
 
-**Measured on the real data, 18 November 2026.** Stacked reconstruction was run alongside single variable reconstruction for all six variables in all three regions, 365 days, pixel matched, from `results/transfer.csv`.
+**Measured on the real data, 18 November 2026.** Stacked reconstruction was run alongside single variable reconstruction for all six variables in all three regions, 365 days, pixel matched, in two variants: centred only, and centred then divided by each variable's standard deviation. From `results/transfer.csv`.
 
-Stacking was worse in 18 of 18 comparisons.
+Single variable reconstruction was better in **18 of 18** comparisons against plain stacking and **18 of 18** against normalised stacking. 36 of 36 in total. Lowest error in each row is in bold.
 
-| Region | Variable | Single | Stacked | Stacked is |
+| Region | Variable | Single | Stacked | Stacked, normalised |
 |---|---|---|---|---|
-| german_bight | CHL | 0.0774 | 0.1308 | worse |
-| german_bight | DIATO | 0.3827 | 0.3919 | worse |
-| german_bight | DINO | 0.3004 | 0.3167 | worse |
-| german_bight | HAPTO | 0.3001 | 0.3311 | worse |
-| german_bight | GREEN | 0.1941 | 0.2530 | worse |
-| german_bight | PROKAR | 0.0752 | 0.1061 | worse |
-| atlantic_control | CHL | 0.0567 | 0.0808 | worse |
-| atlantic_control | DIATO | 0.1316 | 0.1576 | worse |
-| atlantic_control | DINO | 0.1120 | 0.1355 | worse |
-| atlantic_control | HAPTO | 0.1469 | 0.1651 | worse |
-| atlantic_control | GREEN | 0.0985 | 0.1244 | worse |
-| atlantic_control | PROKAR | 0.0503 | 0.0616 | worse |
-| atlantic_lat_matched | CHL | 0.0537 | 0.0778 | worse |
-| atlantic_lat_matched | DIATO | 0.1207 | 0.1406 | worse |
-| atlantic_lat_matched | DINO | 0.1090 | 0.1285 | worse |
-| atlantic_lat_matched | HAPTO | 0.1361 | 0.1751 | worse |
-| atlantic_lat_matched | GREEN | 0.1007 | 0.1242 | worse |
-| atlantic_lat_matched | PROKAR | 0.0499 | 0.0643 | worse |
+| german_bight | CHL | **0.0774** | 0.1308 | 0.1133 |
+| german_bight | DIATO | **0.3827** | 0.3919 | 0.4066 |
+| german_bight | DINO | **0.3004** | 0.3167 | 0.3296 |
+| german_bight | HAPTO | **0.3001** | 0.3311 | 0.3430 |
+| german_bight | GREEN | **0.1941** | 0.2530 | 0.2503 |
+| german_bight | PROKAR | **0.0752** | 0.1061 | 0.0936 |
+| atlantic_control | CHL | **0.0567** | 0.0808 | 0.0815 |
+| atlantic_control | DIATO | **0.1316** | 0.1576 | 0.1582 |
+| atlantic_control | DINO | **0.1120** | 0.1355 | 0.1361 |
+| atlantic_control | HAPTO | **0.1469** | 0.1651 | 0.1690 |
+| atlantic_control | GREEN | **0.0985** | 0.1244 | 0.1178 |
+| atlantic_control | PROKAR | **0.0503** | 0.0616 | 0.0593 |
+| atlantic_lat_matched | CHL | **0.0537** | 0.0778 | 0.0780 |
+| atlantic_lat_matched | DIATO | **0.1207** | 0.1406 | 0.1409 |
+| atlantic_lat_matched | DINO | **0.1090** | 0.1285 | 0.1293 |
+| atlantic_lat_matched | HAPTO | **0.1361** | 0.1751 | 0.1778 |
+| atlantic_lat_matched | GREEN | **0.1007** | 0.1242 | 0.1206 |
+| atlantic_lat_matched | PROKAR | **0.0499** | 0.0643 | 0.0623 |
 
-**Why.** Stacking forces one pattern count on all six variables. Cross-validation chose 10 for the German Bight stack, where chlorophyll alone chose 29. Chlorophyll is starved to accommodate five sparser variables.
+**Why.** Stacking forces one pattern count on all six variables. german_bight: stacked 10, normalised 11, single chlorophyll 29; atlantic_control: stacked 6, normalised 6, single chlorophyll 16; atlantic_lat_matched: stacked 7, normalised 7, single chlorophyll 17. Chlorophyll is starved to accommodate five sparser variables, and normalising changes which variable dominates without changing that the budget is shared.
 
-**Limit on this result.** These runs centre each variable but do not rescale it, so a variable with a larger spread dominates the leading patterns. The normalised variant is available as `--stacked --normalise` and has not yet been run. Do not state that stacking cannot work, only that it did not work without normalisation.
+Normalised stacking beat plain stacking in only 7 of 18 comparisons, so rescaling does not systematically help either.
+
+**Scope.** This is our implementation of stacking, on our three regions, at 365 days, with one cross-validation mask per run. It does not show that the original study's multivariate approach fails on their regions. It shows that on this data, reconstructing each variable separately was better every time.
 
 ---
 
