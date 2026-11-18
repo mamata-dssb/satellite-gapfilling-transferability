@@ -96,9 +96,9 @@ A separate executable, built against LAPACK and NetCDF-Fortran.
 
 ---
 
-## C4. The final configuration file is not in the GitHub repository
+## C4. The final configuration is not published anywhere
 
-**Status: partly verified.**
+**Status: verified against the published archive.**
 
 `3_3_processing (DINEOF_final).py` reads its settings from:
 
@@ -108,7 +108,17 @@ json_file_path = 'random/json/9_11.json'
 
 Four candidate paths were requested from the GitHub repository and all returned 404.
 
-**Unverified:** whether the file is present in the Zenodo archive (DOI 10.5281/zenodo.14905369). Zenodo is not reachable from the analysis environment. Do not claim it is absent from the archive, only from the GitHub repository.
+**Resolved 18 November 2026** by downloading the Zenodo archive, DOI 10.5281/zenodo.14905369. The record holds a single file, `PFT_gapfilling-v0.1.0.zip`, 6.1 MB, md5 `c1f507f5d56e512987928dddf38fcc36`, which matched the downloaded copy, so this is the published archive unaltered.
+
+The archive contains **36 files and no `.json` file of any kind**. There is no `random/` directory. The only matches for "random" are four script filenames containing `random_search`.
+
+So the configuration that `3_3_processing (DINEOF_final).py` reads to produce the published reconstructions was never published, in the repository or in the archive. The three tuned values are recoverable from Supplement Table S1, see [C15](#c15-the-chosen-hyperparameters-read-from-the-supplement), but the file itself does not exist publicly and nothing states what else it held.
+
+**Three other defects were re-checked against the same archive and all hold:**
+
+- C2, `requirements.txt` contains exactly thirteen entries and no version number. `pylr2` is not among them.
+- C1, `params.py` line 7 names `METOFFICE-GLO-SST-L4-NRT-OBS-SST-V2`, the near real time product, while the paper names the reprocessed one.
+- C3, the README does list DINEOF, at line 12, as a link to github.com/aida-alvera/DINEOF, with no build instructions. This confirms the correction already recorded in C3.
 
 ---
 
@@ -124,18 +134,21 @@ Four candidate paths were requested from the GitHub repository and all returned 
 
 ## C6. Our implementation's runtime
 
-**Status: verified on synthetic data only.**
+**Status: verified on real data.** German Bight total chlorophyll, 4440 pixels after land removal, on a MacBook Pro with an Apple M4, 18 November 2026. Taken from `results/record_length_cap80.csv`.
 
-Measured on synthetic data with the same dimensions as our regions, 84 by 111 pixels:
-
-| Days | Runtime | Peak memory |
+| Days | Patterns | Runtime |
 |---|---|---|
-| 31 | 5 s | not measured |
-| 90 | 29 s | 203 MB |
-| 180 | 36 s | 269 MB |
-| 365 | did not finish within 60 s | not measured |
+| 90 | 8 | 8.7 s |
+| 180 | 21 | 45.5 s |
+| 365 | 29 | 136.6 s |
+| 730 | 40 | 542.8 s |
+| 1096 | 48 | 1395.1 s |
 
-**Do not claim** a figure for three years, or any figure on real data, until it has been run on real data. "Under a minute" is accurate up to about six months and not beyond.
+Three years of a 4 by 3 degree region takes 23 minutes on a laptop. The original study reports 12 to 24 hours per DINEOF training run on AMD Rome Epyc 7702 processors, but that figure covers a hyperparameter search over a region about eleven times larger, so the two are not directly comparable. See [C5](#c5-reported-runtimes) and [C7](#c7-region-sizes).
+
+Peak memory was not recorded in these runs.
+
+For the cross machine benchmark on identical synthetic input, see [C20](#c20-the-same-input-gives-the-same-answer-on-three-machines).
 
 ---
 
@@ -185,7 +198,7 @@ That is what `make_cloud_mask` does.
 
 ---
 
-## C11. The original study uses a multivariate matrix, ours does not yet
+## C11. The original study stacks all six variables, and on our data that is worse
 
 **Status: verified, and a difference from our implementation.** The paper, Section 2.3.1:
 
@@ -197,14 +210,34 @@ They stack all six variables into one tall matrix and reconstruct them together,
 
 Correctness is verified. Stacking then splitting returns each variable unchanged to 2.2e-16, and both command line paths run end to end.
 
-**Whether stacking improves the result is unverified.** It has not been run on the real data. Two things are known and neither settles it:
+**Measured on the real data, 18 November 2026.** Stacked reconstruction was run alongside single variable reconstruction for all six variables in all three regions, 365 days, pixel matched, from `results/transfer.csv`.
 
-- On synthetic data the two modes score almost the same, within about 0.02 RMSLE either way. The synthetic file is built by `make_test_data.py`, which does not reproduce the real relationship between chlorophyll and the functional types, so this measures only that the code runs.
-- A separate synthetic test, where each variable was given three shared patterns and two of its own, made stacking clearly worse. That design is probably unrepresentative, because the real functional types partition total chlorophyll and so share far more structure than that test allowed.
+Stacking was worse in 18 of 18 comparisons.
 
-**Do not claim stacking helps, or that it hurts, until it has been run on the real regions.** The deciding run is `python scripts/experiment_transfer.py --days 365` against the same command with `--stacked`.
+| Region | Variable | Single | Stacked | Stacked is |
+|---|---|---|---|---|
+| german_bight | CHL | 0.0774 | 0.1308 | worse |
+| german_bight | DIATO | 0.3827 | 0.3919 | worse |
+| german_bight | DINO | 0.3004 | 0.3167 | worse |
+| german_bight | HAPTO | 0.3001 | 0.3311 | worse |
+| german_bight | GREEN | 0.1941 | 0.2530 | worse |
+| german_bight | PROKAR | 0.0752 | 0.1061 | worse |
+| atlantic_control | CHL | 0.0567 | 0.0808 | worse |
+| atlantic_control | DIATO | 0.1316 | 0.1576 | worse |
+| atlantic_control | DINO | 0.1120 | 0.1355 | worse |
+| atlantic_control | HAPTO | 0.1469 | 0.1651 | worse |
+| atlantic_control | GREEN | 0.0985 | 0.1244 | worse |
+| atlantic_control | PROKAR | 0.0503 | 0.0616 | worse |
+| atlantic_lat_matched | CHL | 0.0537 | 0.0778 | worse |
+| atlantic_lat_matched | DIATO | 0.1207 | 0.1406 | worse |
+| atlantic_lat_matched | DINO | 0.1090 | 0.1285 | worse |
+| atlantic_lat_matched | HAPTO | 0.1361 | 0.1751 | worse |
+| atlantic_lat_matched | GREEN | 0.1007 | 0.1242 | worse |
+| atlantic_lat_matched | PROKAR | 0.0499 | 0.0643 | worse |
 
-Cost measured on the synthetic file, 40 days: six single runs took 56 s in total, the stacked run took 92 s. The stacked matrix is six times taller, so it is the more expensive mode.
+**Why.** Stacking forces one pattern count on all six variables. Cross-validation chose 10 for the German Bight stack, where chlorophyll alone chose 29. Chlorophyll is starved to accommodate five sparser variables.
+
+**Limit on this result.** These runs centre each variable but do not rescale it, so a variable with a larger spread dominates the leading patterns. The normalised variant is available as `--stacked --normalise` and has not yet been run. Do not state that stacking cannot work, only that it did not work without normalisation.
 
 ---
 
@@ -216,7 +249,19 @@ Cost measured on the synthetic file, 40 days: six single runs took 56 s in total
 
 **Implemented 17 November** as the `--min-day-coverage` option on `preprocess.py`, applied after land pixels are removed. Days below the threshold are dropped before reconstruction and reinserted as missing afterwards, so the output keeps the original shape. The round trip is exact to 1.0e-15.
 
-**How many days this removes from the real regions is not yet measured.** On the synthetic file it removed none, because `make_test_data.py` spreads the missing values evenly across days so every day clears 2 per cent. Real cloud cover is clustered in time, so the real count will differ. It must be read off a real run before being stated.
+**Measured on the real data, 17 November 2026**, with `python scripts/preprocess.py <file> --min-day-coverage 0.02`:
+
+| Region | Days dropped of 1096 | Share | Days left |
+|---|---|---|---|
+| German Bight | 227 | 20.7 % | 869 |
+| Atlantic control | 264 | 24.1 % | 832 |
+| Atlantic, latitude matched | 319 | 29.1 % | 777 |
+
+The rule is not cosmetic. It removes a fifth to nearly a third of the record before any reconstruction starts.
+
+The coastal region loses the fewest days and the open ocean regions lose the most, which is consistent with the German Bight having more usable observations over water than either Atlantic box.
+
+The filter is off by default in the region comparison. Each region loses a different set of days to it, which would put the regions on different calendar windows and introduce a difference that is not the water. It is not wired into `experiment_record_length.py` or `experiment_seeds.py` at all.
 
 ---
 
@@ -278,13 +323,15 @@ Table S2 lists eleven tuned DINCAE hyperparameters and also reports SST as False
 
 Their reported validation error, Table S1 and Table S2: **RMSLE 0.12**.
 
-Ours, German Bight total chlorophyll, measured 17 November 2026:
+Ours, German Bight total chlorophyll, one cross-validation mask (seed 42), measured 18 November 2026:
 
 | Days | Patterns chosen | RMSLE | Runtime |
 |---|---|---|---|
-| 90 | 8 | 0.1135 | 8.9 s |
-| 180 | 21 | 0.0806 | 46.3 s |
-| 365 | 29 | 0.0774 | 133.2 s |
+| 90 | 8 | 0.1135 | 8.7 s |
+| 180 | 21 | 0.0807 | 45.5 s |
+| 365 | 29 | 0.0774 | 136.6 s |
+| 730 | 40 | 0.0675 | 542.8 s |
+| 1096 | 48 | 0.0659 | 1395.1 s |
 
 **What can be claimed.** Our reimplementation, run on a laptop, reaches an error comparable to and then lower than the published figure.
 
@@ -325,8 +372,79 @@ The proposal named Helgoland Roads at DOI 10.1594/PANGAEA.960375, "Hydrochemistr
 
 The 2017 dataset was checked in full. It reports chlorophyll a in micrograms per litre with a paired confidence column, alongside water temperature, salinity, oxygen saturation and turbidity. Hourly resolution, 78,452 rows, position 54.1833 N 7.8667 E, which lies inside our German Bight box. Micrograms per litre and the satellite product's milligrams per cubic metre are numerically identical, so no unit conversion is needed.
 
-**Unverified and load bearing.** The station is listed at an elevation of minus 10 metres. Satellite ocean colour integrates roughly the first optical depth, which in water as turbid as the German Bight is of the order of one to three metres. If the chlorophyll sensor sits at 10 metres it is not sampling the layer the satellite observes, and any disagreement would not be evidence that the reconstruction is wrong.
+**Resolved 18 November 2026** by reading the four original metadata PDFs supplied with the data, not a summary of them.
 
-The sensor depth is in a separate metadata PDF linked from the PANGAEA page. **Read it before interpreting any matchup.** Until then, do not state agreement or disagreement with in-situ data as a result.
+| Question | Answer | Source |
+|---|---|---|
+| Measurement method | Fluorescence. Three instruments: two Sea and Sun CTD 90 / Cyclops7 and one Seapoint fluorometer | Sensors section, 2017 PDF |
+| Water depth | About 10 m, varying with tide | Abstract, 2017 PDF |
+| Chlorophyll sensor depth below surface | Not stated anywhere in the PDFs | checked in all four |
+| Station position | N 54 11.594 / E 007 52.762, which is 54.193 N 7.879 E, inside our German Bight box | Location section |
 
-A second unverified point: the page does not say whether chlorophyll was measured by fluorescence or by extraction. Fluorescence derived chlorophyll carries known biases against extracted values, so the method matters for how closely agreement should be expected.
+**Three limits that follow, all of which must be stated with any result.**
+
+1. Fluorescence, not laboratory extraction. Fluorescence derived chlorophyll carries known biases against extracted values.
+2. The sensor depth is undocumented. The observatory sits in about 10 m of water and the PDFs also describe a separate profiling system that runs from 10 m to the surface, without saying which the chlorophyll sensors are on. Satellite ocean colour sees roughly the first optical depth, which in water this turbid is of the order of one to three metres.
+3. The published values are not raw measurements. The processing section describes imputing missing lead sensor data with the Amelia R package, predicting lead sensor values by multiple linear regression from the other sensors, and publishing a kernel density mean that blends the real sensor at weight 1 with predicted values at weight 0.7. Some of the in-situ chlorophyll is therefore itself gap filled.
+
+**A trap in the quality column.** Every value carries a confidence number and 3147 of 21499 are exactly zero. Zero does not mean the value is exact. The PDF states that when only one sensor is available, no confidence is computed. A filter of the form `confidence <= threshold` keeps every one of those and treats the least characterised values as the best. `insitu_match.py` excludes them.
+
+**Coverage.** 794 of our 1096 days have in-situ chlorophyll, median 1.36 micrograms per litre. Micrograms per litre and the satellite product's milligrams per cubic metre are numerically identical.
+
+**What this data can and cannot be used for.** It supports a consistency check: correlation, bias, and whether the reconstruction tracks real blooms. It does not support a claim that the reconstruction is accurate, because the reference has an undocumented depth offset, a different measurement principle, and partial imputation of its own.
+
+---
+
+## C19. The original study tuned on one area, generalised to all ten, and says so
+
+**Status: verified.** Read from the published paper PDF on 18 November 2026, at gmd.copernicus.org/articles/19/1619/2026/gmd-19-1619-2026.pdf
+
+The paper, on hyperparameter selection:
+
+> "To optimise efficiency, hyperparameters were fine-tuned on a representative area and then generalised to other areas."
+
+> "Area No. 9 was selected for this purpose due to its dynamic features."
+
+The paper, in its own limitations:
+
+> "the spatial transferability of the hyperparameter combinations needs to be tested."
+
+The study covers ten areas, classified from the PS113 vessel locations.
+
+**Why this is the most important claim in the file.** It is the justification for research question 2 and it comes from the authors themselves. They tuned on one area, applied the result to nine others, and stated that whether this transfers was not tested. Our question 2 is that test.
+
+**A correction to an earlier assertion.** `docs/code-review-findings.md` previously stated that `random/json/9_11.json` means "area 9, experiment 11, the configuration the paper says was tuned on area 9". The filename reading was an inference with no evidence behind it, and it was written as fact. The area 9 claim is now supported, but by the paper's own sentences above and not by the filename. Quote the paper, not the filename.
+
+See also [C15](#c15-the-chosen-hyperparameters-read-from-the-supplement), which shows the supplement reporting one optimal value per parameter rather than one per region. The two findings agree and were reached independently.
+
+---
+
+## C20. The same input gives the same answer on three machines
+
+**Status: verified** on 18 November 2026, on synthetic input, one run per machine.
+
+`make_test_data.py --days 90` generates its data from a fixed seed, and `run_reconstruction.py` draws its cross-validation mask from another fixed seed, so every machine processes a byte-identical file with an identical mask. Each person ran the same two commands on their own machine.
+
+| Machine | OS | Architecture | Runtime |
+|---|---|---|---|
+| MacBook Pro, Apple M4 | macOS | ARM64 | **7.4 s** |
+| HP, Intel i5-10310U, 4 cores | Windows 11 Pro | x86-64 | **54.5 s** |
+| Linux cloud container used for development | Linux | x86-64 | 33.0 s |
+
+Every scientific output was identical on all three:
+
+| Quantity | Value |
+|---|---|
+| Matrix | 8631 pixels by 90 days |
+| Observed | 25.1 % |
+| Cells held out for scoring | 5844 |
+| Patterns selected | 5 |
+| Cross-validation RMSLE | 0.0622 |
+
+The held-out cell count is produced by the random mask, so its agreement shows the random number stream is reproduced identically too, not just the arithmetic.
+
+**What this supports.** Two operating systems and two CPU architectures produce the same answer from the same input. Runtime varies by a factor of 7.4 between the fastest and slowest machine while the result does not change.
+
+**What this does not support.** It is one run per machine on synthetic data, not on the satellite product. It tests our implementation, not the original pipeline, which did not install on either student machine. It does not show that any other DINEOF implementation would agree with ours.
+
+**A correction.** An earlier comparison in this project claimed the MacBook was about 1.8 times slower than the development container. That compared a 365 day run on real data against a 365 day run on synthetic data of a different size, which is not a comparison. On identical input the MacBook is 4.5 times faster.

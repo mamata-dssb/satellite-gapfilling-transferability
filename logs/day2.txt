@@ -1,0 +1,50 @@
+german_bight      seed  0    4440 px  modes  29/ 80  rmsle 0.0739   241.4 s
+german_bight      seed  1    4440 px  modes  25/ 80  rmsle 0.0743   150.6 s
+german_bight      seed  2    4440 px  modes  29/ 80  rmsle 0.0767   171.4 s
+german_bight      seed  3    4440 px  modes  30/ 80  rmsle 0.0747   182.2 s
+german_bight      seed  4    4440 px  modes  27/ 80  rmsle 0.0757   162.1 s
+german_bight      seed  5    4440 px  modes  17/ 80  rmsle 0.0831   107.8 s
+german_bight      seed  6    4440 px  modes  26/ 80  rmsle 0.0747   157.3 s
+german_bight      seed  7    4440 px  modes  17/ 80  rmsle 0.0795   107.0 s
+german_bight      seed  8    4440 px  modes  28/ 80  rmsle 0.0726   175.2 s
+german_bight      seed  9    4440 px  modes  31/ 80  rmsle 0.0721   185.5 s
+atlantic_control  seed  0    4440 px  modes  15/ 80  rmsle 0.0570    93.3 s
+atlantic_control  seed  1    4440 px  modes  17/ 80  rmsle 0.0564   103.7 s
+atlantic_control  seed  2    4440 px  modes  14/ 80  rmsle 0.0605    86.5 s
+atlantic_control  seed  3    4440 px  modes  16/ 80  rmsle 0.0567    98.1 s
+atlantic_control  seed  4    4440 px  modes  16/ 80  rmsle 0.0593    95.1 s
+atlantic_control  seed  5    4440 px  modes  15/ 80  rmsle 0.0616    90.6 s
+atlantic_control  seed  6    4440 px  modes  16/ 80  rmsle 0.0562    98.6 s
+atlantic_control  seed  7    4440 px  modes  15/ 80  rmsle 0.0593    94.1 s
+atlantic_control  seed  8    4440 px  modes  14/ 80  rmsle 0.0541    87.1 s
+atlantic_control  seed  9    4440 px  modes  15/ 80  rmsle 0.0547    94.1 s
+atlantic_lat_matched seed  0    4440 px  modes  15/ 80  rmsle 0.0545    93.2 s
+atlantic_lat_matched seed  1    4440 px  modes  17/ 80  rmsle 0.0581   103.5 s
+atlantic_lat_matched seed  2    4440 px  modes  18/ 80  rmsle 0.0558   109.2 s
+atlantic_lat_matched seed  3    4440 px  modes  13/ 80  rmsle 0.0589    67.7 s
+atlantic_lat_matched seed  4    4440 px  modes  12/ 80  rmsle 0.0563    57.4 s
+atlantic_lat_matched seed  5    4440 px  modes  13/ 80  rmsle 0.0601    62.4 s
+atlantic_lat_matched seed  6    4440 px  modes  15/ 80  rmsle 0.0564    69.5 s
+atlantic_lat_matched seed  7    4440 px  modes  13/ 80  rmsle 0.0566    61.3 s
+atlantic_lat_matched seed  8    4440 px  modes  13/ 80  rmsle 0.0568    62.0 s
+atlantic_lat_matched seed  9    4440 px  modes  14/ 80  rmsle 0.0572    66.2 s
+
+written to results/seeds.csv
+Fatal Python error: init_sys_streams: can't initialize sys standard streams
+Python runtime state: core initialized
+OSError: [Errno 9] Bad file descriptor
+
+Current thread 0x00000001fc1e2180 (most recent call first):
+  <no Python frame>
+Fatal Python error: init_sys_streams: can't initialize sys standard streams
+Python runtime state: core initialized
+OSError: [Errno 9] Bad file descriptor
+
+Current thread 0x00000001fc1e2180 (most recent call first):
+  <no Python frame>
+Fatal Python error: init_sys_streams: can't initialize sys standard streams
+Python runtime state: core initialized
+OSError: [Errno 9] Bad file descriptor
+
+Current thread 0x00000001fc1e2180 (most recent call first):
+  <no Python frame>

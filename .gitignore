@@ -22,3 +22,9 @@ env_*.txt.bak
 # OS
 .DS_Store
 Thumbs.db
+
+# Quarto / Positron render output of the markdown files
+*.html
+!docs/*.html
+*_files/
+.quarto/

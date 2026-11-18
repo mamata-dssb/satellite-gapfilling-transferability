@@ -67,7 +67,9 @@ DINEOF is a compiled Fortran program, not a Python package. Installing the conda
 json_file_path = 'random/json/9_11.json'
 ```
 
-Area 9, experiment 11, the configuration the paper says was tuned on area 9 and reused everywhere. The `random/` directory is not in the repository. Four plausible paths were checked, all 404.
+The `random/` directory is not in the repository. Four plausible paths were checked, all 404.
+
+The filename suggests area 9, but that reading is an inference and nothing in the repository confirms it. What is confirmed, from the paper itself, is that tuning was done on Area No. 9 and generalised to the other nine areas. See `docs/claims.md` C19 for the quotations.
 
 The final configuration therefore cannot be reproduced from the repository alone.
 

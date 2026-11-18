@@ -17,11 +17,11 @@ Questions 2 and 3 come from the limitations section of the original paper.
 
 ## Who does what
 
-**Judith** — reproducibility. Attempt the install on her machine, keep `logs/failure_log.csv`, compare what breaks across machines.
+**Judith**, reproducibility. The install attempt on her own machine, `logs/failure_log.csv`, and the cross machine benchmark.
 
-**Mamata** — the German Bight. Data, preprocessing, the reconstruction runs, and the transfer analysis between the two regions.
+**Mamata**, the German Bight. Data, preprocessing, the reconstruction runs, and the transfer analysis across the three regions.
 
-**Daniel** — record length and computing cost. Timings, memory, and the GPU work on the RTX 4060.
+**Daniel**, record length and computing cost. Timings, memory, and the DINCAE work on his Nvidia GPU.
 
 ## Layout
 
@@ -67,7 +67,25 @@ python scripts/download_data.py --region 11 --one-month --dry-run
 
 ## Status
 
-**Data.** Both regions downloaded 17 November 2026 from product version `202603`, 268 MB each, 25 April 2016 to 25 April 2019, thirteen variables. Grid is 72 latitude by 96 longitude, 1096 days.
+**Data.** Three regions, each 4 by 3 degrees, downloaded from product version `202603`, 268 MB each, 25 April 2016 to 25 April 2019, thirteen variables, 1096 days. All three downloaded on 17 November 2026. Grid is 72 latitude by 96 longitude.
+
+A third region was added because regions 11 and 12 differ in latitude as well as in water type. Region 13 is open ocean at the German Bight's own latitude, so the two explanations can be separated. See `config/REGIONS.md`.
+
+**Question 2, transferability.** 365 days, all six variables, every region cropped to the same 4440 usable pixels.
+
+| Comparison | Error difference | Patterns difference | Agreeing variables |
+|---|---|---|---|
+| German Bight vs Atlantic, study matched | +118 % | +233 % | 6 of 6 |
+| German Bight vs Atlantic, latitude matched | +123 % | +100 % | 6 of 6 |
+| Atlantic vs Atlantic, latitude only | +2.8 % | -20 % | 5 of 6, 4 of 6 |
+
+The two open ocean boxes are five degrees of latitude apart and differ by 2.8 per cent, which is not significant on either test (Wilcoxon p = 0.094, paired t p = 0.108). The German Bight differs from both by more than 118 per cent, in the same direction for every variable. Latitude does not explain the difference.
+
+These figures come from one cross-validation mask per variable. Repeats over ten masks are in `results/seeds.csv`.
+
+**Question 3, record length.** German Bight total chlorophyll: RMSLE falls from 0.1135 at 90 days to 0.0659 at 1096 days, and the patterns needed rise from 8 to 48. Most of the gain arrives by 180 days. The open Atlantic settles at around 28 patterns while the German Bight is still rising at three years.
+
+**Stacking.** The original study reconstructs all six variables in one matrix. Doing that on our data was worse in 18 of 18 comparisons. See `docs/claims.md` C11, including what has not been tested.
 
 **Data availability, measured.**
 
@@ -76,18 +94,14 @@ python scripts/download_data.py --region 11 --one-month --dry-run
 | German Bight | 74.5 % | 87.8 % |
 | Atlantic control | 70.2 % | 89.0 % |
 
-Both regions are close to the 52 % and 82 % averages the original study reports, and close to each other, which is what the control design needs.
-
-**First reconstruction on real data.** German Bight, total chlorophyll, first 90 days: 4440 pixels after land removal, 47.1 % observed, 8 patterns selected, cross-validation RMSLE **0.1135**, 10 seconds.
-
-For comparison, Sirjacobs et al. reported RMSLE between 0.09 and 0.29 for total chlorophyll in the Southern North Sea, as quoted in the original paper's discussion. Our first run sits inside that published range.
+Those figures are over the whole grid including land. Over water on usable days the German Bight has more data than the Atlantic, not less.
 
 **Code review.** Five reproducibility defects documented before anything was installed. See `docs/code-review-findings.md`. Every claim is evidenced in `docs/claims.md`.
 
 1. The paper and the code name different sea surface temperature datasets
 2. No dependency version is pinned
-3. DINEOF, the main compiled dependency, is absent from the install instructions
-4. The published configuration file is missing from the archive
+3. DINEOF, the main compiled dependency, is listed with a link but has no build instructions
+4. The published configuration file is missing from the GitHub repository
 5. A run script references a filename that was never published
 
 Our own DINEOF implementation is in `scripts/dineof.py` and passes its test, recovering the correct number of patterns at up to 79 per cent missing data.
