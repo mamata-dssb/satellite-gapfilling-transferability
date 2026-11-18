@@ -17,6 +17,7 @@ they answer different questions.
 import argparse
 import csv
 from collections import defaultdict
+from itertools import combinations
 from pathlib import Path
 
 import numpy as np
@@ -59,18 +60,31 @@ def describe(name, values):
             f"range {v.min():.4f} to {v.max():.4f}")
 
 
+def region_pairs(rows):
+    """Every pair of regions present, German Bight first where it appears."""
+    names = sorted({r["region"] for r in rows},
+                   key=lambda r: (r != "german_bight", r))
+    if len(names) < 2:
+        print(f"  only one region present ({names}), nothing to compare")
+        return []
+    return list(combinations(names, 2))
+
+
 def unpaired(rows, field, label):
+    print(f"\n{label}")
+    for first, second in region_pairs(rows):
+        unpaired_pair([r for r in rows if r["region"] in (first, second)],
+                      field, first, second)
+
+
+def unpaired_pair(rows, field, first, second):
     by_region = defaultdict(list)
     for r in rows:
         by_region[r["region"]].append(float(r[field]))
 
-    names = sorted(by_region)
-    if len(names) != 2:
-        print(f"  need exactly two regions, found {names}")
-        return
-
+    names = [first, second]
     a, b = by_region[names[0]], by_region[names[1]]
-    print(f"\n{label}")
+    print(f"\n  {names[0]} against {names[1]}")
     print(describe(names[0], a))
     print(describe(names[1], b))
 
@@ -90,15 +104,18 @@ def unpaired(rows, field, label):
 
 
 def paired(rows, field, label):
+    print(f"\n{label}")
+    for first, second in region_pairs(rows):
+        paired_pair([r for r in rows if r["region"] in (first, second)],
+                    field, first, second)
+
+
+def paired_pair(rows, field, first, second):
     by_variable = defaultdict(dict)
     for r in rows:
         by_variable[r["variable"]][r["region"]] = float(r[field])
 
-    names = sorted({r["region"] for r in rows})
-    if len(names) != 2:
-        print(f"  need exactly two regions, found {names}")
-        return
-
+    names = [first, second]
     variables, a, b = [], [], []
     for variable in sorted(by_variable):
         pair = by_variable[variable]
@@ -108,19 +125,23 @@ def paired(rows, field, label):
             b.append(pair[names[1]])
 
     if len(variables) < 3:
-        print(f"\n{label}\n  only {len(variables)} complete pairs, too few to test")
+        print(f"\n  {names[0]} against {names[1]}")
+        print(f"  only {len(variables)} complete pairs, too few to test")
         return
 
     a, b = np.array(a), np.array(b)
     differences = a - b
 
-    print(f"\n{label}")
-    print(f"  {'variable':10s} {names[0]:>18s} {names[1]:>18s} {'difference':>12s}")
+    print(f"\n  {names[0]} against {names[1]}")
+    print(f"  {'variable':10s} {names[0]:>20s} {names[1]:>20s} {'difference':>12s}")
     for variable, x, y in zip(variables, a, b):
-        print(f"  {variable:10s} {x:18.4f} {y:18.4f} {x - y:+12.4f}")
+        print(f"  {variable:10s} {x:20.4f} {y:20.4f} {x - y:+12.4f}")
 
+    reference = np.median(b)
+    relative = (np.median(differences) / reference * 100) if reference else float("nan")
     print(f"  median difference {np.median(differences):+.4f}, "
-          f"mean {differences.mean():+.4f}")
+          f"mean {differences.mean():+.4f}, "
+          f"{relative:+.1f}% relative to {names[1]}")
     positive = int((differences > 0).sum())
     negative = int((differences < 0).sum())
     agree = max(positive, negative)
@@ -139,8 +160,13 @@ def paired(rows, field, label):
 
     n = len(differences)
     floor = 2 / (2 ** n)
-    print(f"  note: with {n} pairs the smallest two-sided Wilcoxon p "
-          f"obtainable is {floor:.4g}")
+    if abs(w.pvalue - floor) < 1e-12:
+        print(f"  note: p is at the floor for {n} pairs. Wilcoxon returns this "
+              f"whenever every pair agrees in direction, whatever the size of "
+              f"the difference. Read the percentage above, not this p.")
+    else:
+        print(f"  note: with {n} pairs the smallest two-sided Wilcoxon p "
+              f"obtainable is {floor:.4g}")
     if n < 10:
         print("  note: with fewer than 10 pairs neither test has much power. "
               "A non-significant result here is not evidence of no difference.")

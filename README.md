@@ -101,7 +101,8 @@ The selected hyperparameters are published in Supplement Tables S1 and S2 of the
 - Technical description: Zenodo 10.5281/zenodo.21737214
 - Archived reconstructions: Zenodo 10.5281/zenodo.15095368
 - Satellite data: Copernicus Marine, cmems_obs-oc_glo_bgc-plankton_my_l3-multi-4km_P1D
-- Candidate in-situ: Dutch monitoring at waterinfo.rws.nl, Helgoland Roads at PANGAEA 10.1594/PANGAEA.960375
+- In-situ: MarGate observatory off Helgoland, one dataset per year, PANGAEA 10.1594/PANGAEA.942188 (2016), 10.1594/PANGAEA.935808 (2017), 10.1594/PANGAEA.934740 (2018), 10.1594/PANGAEA.927379 (2019). The Helgoland Roads hydrochemistry series 10.1594/PANGAEA.960375 has no data for 2014 to 2020, see docs/claims.md C18
+- Candidate in-situ, not yet checked: Dutch monitoring at waterinfo.rws.nl
 - DINEOF method: Beckers and Rixen (2003)
 
 ## Licence

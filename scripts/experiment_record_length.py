@@ -19,7 +19,12 @@ from preprocess import load
 CV_FRACTION = 0.03
 DEFAULT_DAYS = [90, 180, 365, 730, 1096]
 REGIONS = {"german_bight": "data/pft_german_bight.nc",
-           "atlantic_control": "data/pft_atlantic_control.nc"}
+           "atlantic_control": "data/pft_atlantic_control.nc",
+           "atlantic_lat_matched": "data/pft_atlantic_lat_matched.nc"}
+
+# The third region needs downloading before it can be used, so it is opt in
+# with --regions rather than a silent change to what a bare run does.
+DEFAULT_REGIONS = ["german_bight", "atlantic_control"]
 
 COLUMNS = ["region", "variable", "days", "pixels", "observed_fraction",
            "cv_cells", "modes", "max_modes", "cv_rmsle", "seconds"]
@@ -56,7 +61,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--variable", default="CHL")
     parser.add_argument("--days", type=int, nargs="+", default=DEFAULT_DAYS)
-    parser.add_argument("--regions", nargs="+", default=list(REGIONS))
+    parser.add_argument("--regions", nargs="+", default=DEFAULT_REGIONS)
     parser.add_argument("--max-modes", type=int, default=40)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--out", type=Path, default=Path("results/record_length.csv"))

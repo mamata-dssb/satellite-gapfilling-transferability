@@ -24,7 +24,12 @@ from preprocess import choose_crop, load
 
 CV_FRACTION = 0.03
 REGIONS = {"german_bight": "data/pft_german_bight.nc",
-           "atlantic_control": "data/pft_atlantic_control.nc"}
+           "atlantic_control": "data/pft_atlantic_control.nc",
+           "atlantic_lat_matched": "data/pft_atlantic_lat_matched.nc"}
+
+# The third region needs downloading before it can be used, so it is opt in
+# with --regions rather than a silent change to what a bare run does.
+DEFAULT_REGIONS = ["german_bight", "atlantic_control"]
 
 COLUMNS = ["region", "variable", "days", "pixels", "crop", "seed",
            "observed_fraction", "cv_cells", "modes", "max_modes",
@@ -42,7 +47,7 @@ def main():
     parser.add_argument("--days", type=int, default=365)
     parser.add_argument("--seeds", type=int, default=10,
                         help="number of masks per region, seeds are 0 to n-1")
-    parser.add_argument("--regions", nargs="+", default=list(REGIONS))
+    parser.add_argument("--regions", nargs="+", default=DEFAULT_REGIONS)
     parser.add_argument("--match-pixels", action="store_true",
                         help="crop other regions to the reference pixel count")
     parser.add_argument("--reference", default="german_bight")

@@ -1,4 +1,11 @@
-"""Download the German Bight and open-Atlantic control subsets from Copernicus Marine.
+"""Download the German Bight and the two open-Atlantic controls from Copernicus Marine.
+
+Region 12 sits at the same latitude as the original study's region 10, so it is
+comparable with their published results. Region 13 sits at the same latitude as
+the German Bight, so it is comparable with ours. Two controls are needed because
+no single box can do both, and without region 13 any difference between the
+German Bight and region 12 could be latitude rather than coastal water.
+
 
 Requires a free Copernicus Marine account. Register at marine.copernicus.eu,
 then run `copernicusmarine login` once to store credentials.
@@ -33,6 +40,7 @@ VARIABLES = PFT + [f"{p}_uncertainty" for p in PFT] + ["flags"]
 REGIONS = {
     11: {"name": "german_bight", "lon": (5.5, 9.5), "lat": (53.0, 56.0)},
     12: {"name": "atlantic_control", "lon": (-20.0, -16.0), "lat": (48.0, 51.0)},
+    13: {"name": "atlantic_lat_matched", "lon": (-20.0, -16.0), "lat": (53.0, 56.0)},
 }
 
 

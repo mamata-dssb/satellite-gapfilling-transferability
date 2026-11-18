@@ -1,0 +1,49 @@
+german_bight      single  CHL       365 d    4440 px  crop    none  observed 38.9%  modes  29/ 80  rmsle 0.0774   137.6 s
+german_bight      single  DIATO     365 d    4418 px  crop    none  observed 18.0%  modes   7/ 80  rmsle 0.3827    33.7 s
+german_bight      single  DINO      365 d    4418 px  crop    none  observed 18.0%  modes   9/ 80  rmsle 0.3004    41.4 s
+german_bight      single  HAPTO     365 d    4418 px  crop    none  observed 18.0%  modes  10/ 80  rmsle 0.3001    44.7 s
+german_bight      single  GREEN     365 d    4418 px  crop    none  observed 18.0%  modes  11/ 80  rmsle 0.1941    49.0 s
+german_bight      single  PROKAR    365 d    4418 px  crop    none  observed 18.0%  modes  10/ 80  rmsle 0.0752    44.7 s
+atlantic_control  single  CHL       365 d    4440 px  crop   60x74  observed 29.2%  modes  16/ 80  rmsle 0.0567    77.0 s
+atlantic_control  single  DIATO     365 d    4418 px  crop   47x94  observed 10.0%  modes   3/ 80  rmsle 0.1316    18.2 s
+atlantic_control  single  DINO      365 d    4418 px  crop   47x94  observed 10.0%  modes   3/ 80  rmsle 0.1120    18.1 s
+atlantic_control  single  HAPTO     365 d    4418 px  crop   47x94  observed 10.0%  modes   3/ 80  rmsle 0.1469    18.0 s
+atlantic_control  single  GREEN     365 d    4418 px  crop   47x94  observed 10.0%  modes   3/ 80  rmsle 0.0985    18.1 s
+atlantic_control  single  PROKAR    365 d    4418 px  crop   47x94  observed 10.0%  modes   3/ 80  rmsle 0.0503    17.6 s
+atlantic_lat_matched single  CHL       365 d    4440 px  crop   60x74  observed 24.2%  modes  17/ 80  rmsle 0.0537    80.0 s
+atlantic_lat_matched single  DIATO     365 d    4418 px  crop   47x94  observed 10.4%  modes   3/ 80  rmsle 0.1207    17.4 s
+atlantic_lat_matched single  DINO      365 d    4418 px  crop   47x94  observed 10.4%  modes   4/ 80  rmsle 0.1090    21.1 s
+atlantic_lat_matched single  HAPTO     365 d    4418 px  crop   47x94  observed 10.4%  modes   6/ 80  rmsle 0.1361    27.9 s
+atlantic_lat_matched single  GREEN     365 d    4418 px  crop   47x94  observed 10.4%  modes   6/ 80  rmsle 0.1007    28.3 s
+atlantic_lat_matched single  PROKAR    365 d    4418 px  crop   47x94  observed 10.4%  modes   3/ 80  rmsle 0.0499    16.4 s
+
+written to results/transfer.csv
+german_bight      stacked CHL       365 d    4440 px  crop    none  observed 38.9%  modes  10/ 80  rmsle 0.1308   298.7 s
+german_bight      stacked DIATO     365 d    4418 px  crop    none  observed 18.0%  modes  10/ 80  rmsle 0.3919   298.7 s
+german_bight      stacked DINO      365 d    4418 px  crop    none  observed 18.0%  modes  10/ 80  rmsle 0.3167   298.7 s
+german_bight      stacked HAPTO     365 d    4418 px  crop    none  observed 18.0%  modes  10/ 80  rmsle 0.3311   298.7 s
+german_bight      stacked GREEN     365 d    4418 px  crop    none  observed 18.0%  modes  10/ 80  rmsle 0.2530   298.7 s
+german_bight      stacked PROKAR    365 d    4418 px  crop    none  observed 18.0%  modes  10/ 80  rmsle 0.1061   298.7 s
+atlantic_control  stacked CHL       365 d    4440 px  crop   60x74  observed 29.2%  modes   6/ 80  rmsle 0.0808   191.4 s
+atlantic_control  stacked DIATO     365 d    4440 px  crop   60x74  observed 10.0%  modes   6/ 80  rmsle 0.1576   191.4 s
+atlantic_control  stacked DINO      365 d    4440 px  crop   60x74  observed 10.0%  modes   6/ 80  rmsle 0.1355   191.4 s
+atlantic_control  stacked HAPTO     365 d    4440 px  crop   60x74  observed 10.0%  modes   6/ 80  rmsle 0.1651   191.4 s
+atlantic_control  stacked GREEN     365 d    4440 px  crop   60x74  observed 10.0%  modes   6/ 80  rmsle 0.1244   191.4 s
+atlantic_control  stacked PROKAR    365 d    4440 px  crop   60x74  observed 10.0%  modes   6/ 80  rmsle 0.0616   191.4 s
+atlantic_lat_matched stacked CHL       365 d    4440 px  crop   60x74  observed 24.2%  modes   7/ 80  rmsle 0.0778   213.9 s
+atlantic_lat_matched stacked DIATO     365 d    4440 px  crop   60x74  observed 10.2%  modes   7/ 80  rmsle 0.1406   213.9 s
+atlantic_lat_matched stacked DINO      365 d    4440 px  crop   60x74  observed 10.2%  modes   7/ 80  rmsle 0.1285   213.9 s
+atlantic_lat_matched stacked HAPTO     365 d    4440 px  crop   60x74  observed 10.2%  modes   7/ 80  rmsle 0.1751   213.9 s
+atlantic_lat_matched stacked GREEN     365 d    4440 px  crop   60x74  observed 10.2%  modes   7/ 80  rmsle 0.1242   213.9 s
+atlantic_lat_matched stacked PROKAR    365 d    4440 px  crop   60x74  observed 10.2%  modes   7/ 80  rmsle 0.0643   213.9 s
+
+written to results/transfer.csv
+german_bight      CHL        90 d  modes   8/ 80  rmsle 0.1135     8.7 s
+german_bight      CHL       180 d  modes  21/ 80  rmsle 0.0806    45.5 s
+german_bight      CHL       365 d  modes  29/ 80  rmsle 0.0774   136.6 s
+german_bight      CHL       730 d  modes  40/ 80  rmsle 0.0675   542.8 s
+german_bight      CHL      1096 d  modes  48/ 80  rmsle 0.0659  1395.1 s
+atlantic_control  CHL        90 d  modes   7/ 80  rmsle 0.1286    13.9 s
+atlantic_control  CHL       180 d  modes  13/ 80  rmsle 0.0811    52.0 s
+atlantic_control  CHL       365 d  modes  17/ 80  rmsle 0.0621   139.8 s
+atlantic_control  CHL       730 d  modes  29/ 80  rmsle 0.0515   868.3 s

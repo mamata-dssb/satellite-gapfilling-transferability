@@ -30,7 +30,12 @@ from preprocess import choose_crop, load, load_stacked
 CV_FRACTION = 0.03
 VARIABLES = ["CHL", "DIATO", "DINO", "HAPTO", "GREEN", "PROKAR"]
 REGIONS = {"german_bight": "data/pft_german_bight.nc",
-           "atlantic_control": "data/pft_atlantic_control.nc"}
+           "atlantic_control": "data/pft_atlantic_control.nc",
+           "atlantic_lat_matched": "data/pft_atlantic_lat_matched.nc"}
+
+# The third region needs downloading before it can be used, so it is opt in
+# with --regions rather than a silent change to what a bare run does.
+DEFAULT_REGIONS = ["german_bight", "atlantic_control"]
 
 COLUMNS = ["region", "mode", "variable", "days", "pixels", "crop",
            "observed_fraction", "cv_cells", "modes", "max_modes",
@@ -76,14 +81,18 @@ def run_single(path, region, variable, days, max_modes, seed, crop, coverage):
     }]
 
 
-def run_stacked(path, region, variables, days, max_modes, seed, crop, coverage):
+def run_stacked(path, region, variables, days, max_modes, seed, crop, coverage,
+                normalise=False):
     """Reconstruct all variables together and score each one separately.
 
-    normalise stays off so the errors remain in the same log units as the
-    single variable runs and the two modes can be compared.
+    Without normalise, each variable is only centred, so whichever varies most
+    dominates the leading patterns. With normalise, each is divided by its own
+    standard deviation first. Errors are multiplied back by that scale before
+    being reported, so both variants stay in the same log units as the single
+    variable runs and all three can be compared directly.
     """
     stacked, meta = load_stacked(path, variables, min_day_coverage=coverage,
-                                 normalise=False, crop=crop)
+                                 normalise=normalise, crop=crop)
     if days is not None:
         stacked = stacked[:, :days]
 
@@ -105,16 +114,19 @@ def run_stacked(path, region, variables, days, max_modes, seed, crop, coverage):
 
     rows = []
     start = 0
-    for variable, size in zip(meta["variables"], meta["sizes"]):
+    label = "stacked_norm" if normalise else "stacked"
+    for variable, size, scale in zip(meta["variables"], meta["sizes"],
+                                     meta["scales"]):
         sl = slice(start, start + size)
         block_cv = cv_mask[sl]
         start += size
         if not block_cv.any():
             continue
         error = np.sqrt(np.mean((filled[sl][block_cv] - stacked[sl][block_cv]) ** 2))
+        error *= scale
         rows.append({
             "region": region,
-            "mode": "stacked",
+            "mode": label,
             "variable": variable,
             "days": stacked.shape[1],
             "pixels": size,
@@ -132,11 +144,14 @@ def run_stacked(path, region, variables, days, max_modes, seed, crop, coverage):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--variables", nargs="+", default=VARIABLES)
-    parser.add_argument("--regions", nargs="+", default=list(REGIONS))
+    parser.add_argument("--regions", nargs="+", default=DEFAULT_REGIONS)
     parser.add_argument("--days", type=int, default=None,
                         help="limit the record length, default is the whole record")
     parser.add_argument("--stacked", action="store_true",
                         help="reconstruct all variables together in one matrix")
+    parser.add_argument("--normalise", action="store_true",
+                        help="with --stacked, divide each variable by its own "
+                             "standard deviation before stacking")
     parser.add_argument("--match-pixels", action="store_true",
                         help="crop other regions to the reference region's pixel count")
     parser.add_argument("--reference", default="german_bight",
@@ -171,7 +186,7 @@ def main():
                     crop = choose_crop(targets["__block__"], *grid_shape(path))
                 batches = [run_stacked(path, region, args.variables, args.days,
                                        args.max_modes, args.seed, crop,
-                                       args.min_day_coverage)]
+                                       args.min_day_coverage, args.normalise)]
                 if is_reference and batches[0]:
                     # One grid crop covers every variable, so the target is a
                     # single block rather than the whole stacked matrix.

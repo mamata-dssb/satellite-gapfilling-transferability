@@ -303,3 +303,30 @@ Table S1 tunes "a, Strength of Filter" and selects 7.6e-2. DINEOF applies a filt
 This is the same class of difference as C11. It must be stated as a known difference between our implementation and theirs, or implemented.
 
 Their `P`, number of iterations, is 11. Our iteration runs to a convergence tolerance of 1e-4 with a cap of 100, so the two are not directly comparable, and no claim should be made that they match.
+
+---
+
+## C18. The in-situ dataset named in the proposal does not cover our period
+
+**Status: verified** by enumerating the series on 17 November 2026.
+
+The proposal named Helgoland Roads at DOI 10.1594/PANGAEA.960375, "Hydrochemistry at time series station Helgoland Roads, North Sea since 1873" (Wiltshire et al., 2024). The series holds 59 datasets. Entries 1 to 3 are multi-year ranges, entries 4 to 59 are one year each, running 1962 to 2013 and then 2021 to 2024.
+
+**2014 to 2020 are absent.** Our satellite record is 25 April 2016 to 25 April 2019, which falls entirely inside that gap. This source cannot validate our reconstruction.
+
+**Substitute, same station area, our period covered.** Fischer et al., hydrographical time series from the MarGate underwater observatory off Helgoland, one dataset per year:
+
+| Year | DOI |
+|---|---|
+| 2016 | 10.1594/PANGAEA.942188 |
+| 2017 | 10.1594/PANGAEA.935808 |
+| 2018 | 10.1594/PANGAEA.934740 |
+| 2019 | 10.1594/PANGAEA.927379 |
+
+The 2017 dataset was checked in full. It reports chlorophyll a in micrograms per litre with a paired confidence column, alongside water temperature, salinity, oxygen saturation and turbidity. Hourly resolution, 78,452 rows, position 54.1833 N 7.8667 E, which lies inside our German Bight box. Micrograms per litre and the satellite product's milligrams per cubic metre are numerically identical, so no unit conversion is needed.
+
+**Unverified and load bearing.** The station is listed at an elevation of minus 10 metres. Satellite ocean colour integrates roughly the first optical depth, which in water as turbid as the German Bight is of the order of one to three metres. If the chlorophyll sensor sits at 10 metres it is not sampling the layer the satellite observes, and any disagreement would not be evidence that the reconstruction is wrong.
+
+The sensor depth is in a separate metadata PDF linked from the PANGAEA page. **Read it before interpreting any matchup.** Until then, do not state agreement or disagreement with in-situ data as a result.
+
+A second unverified point: the page does not say whether chlorophyll was measured by fluorescence or by extraction. Fluorescence derived chlorophyll carries known biases against extracted values, so the method matters for how closely agreement should be expected.
