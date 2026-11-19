@@ -40,3 +40,29 @@ Supported shells are {bash, zsh, csh, posix, xonsh, cmd.exe, powershell, fish, n
 "2026-11-18","Judith","HP i5-10310U 4 cores 15.78 GB","Windows 11 Pro 10.0.26200","6 imports - dependencies - second attempt","python -c ""import xarray, geopandas, cartopy, netCDF4, dask; print('ok')""","ok","","","","","Output: ok. All five scientific packages imported successfully."
 "2026-11-18","Judith","HP i5-10310U 4 cores 15.78 GB","Windows 11 Pro 10.0.26200","6 imports - params - second attempt","python -c ""from params import params; print(len(params), 'keys')""","ok","","","","","Output: 22 keys."
 "2026-11-18","Judith","HP i5-10310U 4 cores 15.78 GB","Windows 11 Pro 10.0.26200","6 imports - function - second attempt","python -c ""import function; print('ok')""","ok","","","","","Output: ok."
+"2026-11-18","Judith","HP i5-10310U 4 cores 15.78 GB","Windows 11 Pro 10.0.26200","6 notebook execution","PyCharm packaging_tool.py install notebook","failed","","","C:\Users\judit\miniforge3\envs\PFT_gapfilling\python.exe C:/Program Files/JetBrains/PyCharm 2025.2.1.1/plugins/python-ce/helpers/packaging_tool.py install notebook
+Error: Traceback (most recent call last):
+  File ""C:\Program Files\JetBrains\PyCharm 2025.2.1.1\plugins\python-ce\helpers\packaging_tool.py"", line 65, in run_pip
+    runpy.run_module(module_name, run_name='__main__', alter_sys=True)
+  File ""<frozen runpy>"", line 227, in run_module
+  File ""<frozen runpy>"", line 145, in _get_module_details
+ImportError: No module named pip
+
+Process finished with exit code 4","none at time of failure","PyCharm could not start notebook support because pip was absent from PFT_gapfilling. Exit code 4. Notebook cells were not executed."
+"2026-11-18","Judith","HP i5-10310U 4 cores 15.78 GB","Windows 11 Pro 10.0.26200","6 notebook execution - pip added","conda install -c conda-forge pip","ok","","","","pip installed using conda-forge","Deviation from published instructions: pip 26.2.2 added because requirements.txt omits it. Verified using python -m pip --version inside PFT_gapfilling."
+"2026-11-19","Judith","HP i5-10310U 4 cores 15.78 GB","Windows 11 Pro 10.0.26200","6 notebook execution - data loading","xr.open_mfdataset(os.path.join(params['data_dir'],'*'), chunks='auto')","failed","","","---------------------------------------------------------------------------
+OSError                                   Traceback (most recent call last)
+Cell In[6], line 3
+      1 # Reading the metadata files for all satellite images in the data_dir folder
+      2
+----> 3 ds_read = xr.open_mfdataset(os.path.join(params['data_dir'],'*'), chunks='auto')
+      4 ds_read
+
+File ~\miniforge3\envs\PFT_gapfilling\Lib\site-packages\xarray\backends\api.py:1603, in open_mfdataset(paths, chunks, concat_dim, compat, preprocess, engine, data_vars, coords, combine, parallel, join, attrs_file, combine_attrs, errors, **kwargs)
+   1600 paths = _find_absolute_paths(paths, engine=engine, **kwargs)
+   1602 if not paths:
+-> 1603     raise OSError(""no files to open"")
+   1605 paths1d: list[str | ReadBuffer]
+   1606 if combine == ""nested"":
+
+OSError: no files to open","not attempted","Original preprocessing notebook, Cell In[6], line 3. Xarray found no matching files. params.py retains the original AWI /albedo/work/projects/ paths. Earlier PyCharm working-directory issue was corrected."
