@@ -1,0 +1,15 @@
+in-situ hourly values kept 12171, dropped 9328
+in-situ days available 858
+station 54.1932 N 7.8794 E falls on grid cell 54.1875 N 7.8958 E
+using 9 grid cells
+reconstruction used 48 patterns, cross-validation rmsle 0.0659
+
+agreement with in-situ, log10 chlorophyll
+  observed  n= 377  r=+0.061  bias=+0.301  rms=0.495 log10 units
+  filled    n= 322  r=+0.057  bias=+0.274  rms=0.520 log10 units
+  all       n= 699  r=+0.084  bias=+0.282  rms=0.507 log10 units
+
+'filled' is the only group that tests the gap filling. 'observed' measures the satellite product itself.
+Read docs/claims.md C18 before quoting any of this.
+
+written to results/insitu_match.csv

@@ -47,6 +47,14 @@ Their pipeline is not copied in. `scripts/fetch_reference_code.sh` clones it int
 | `make_test_data.py` | Builds a synthetic NetCDF with the same structure as the real product, so the chain can be tested without a download |
 | `experiment_record_length.py` | Research question 3. Runs the reconstruction at increasing record lengths, writes `results/record_length.csv` |
 | `experiment_transfer.py` | Research question 2. Runs every variable in both regions, writes `results/transfer.csv`. `--stacked` reconstructs all six variables together in one matrix, the way the original study does |
+| `transfer_penalty.py` | Research question 2, measured as a cost. Computes the whole error curve with no early stopping, then prices each region's setting in every other region |
+| `experiment_seeds.py` | Repeats one reconstruction over many cross validation masks, so a spread can be reported instead of a single number |
+| `analyse_transfer.py` | The statistical tests. Paired across the six variables, unpaired across masks |
+| `error_breakdown.py` | Where the error sits, by month and by distance from the coast |
+| `insitu_match.py` | Compares the reconstruction against MarGate in-situ chlorophyll. Splits the result into days the satellite saw and days that are entirely reconstructed |
+| `make_plots.py` | The figures |
+| `prepare_dincae.py` | Converts a Copernicus NetCDF into the layout DINCAE.jl requires |
+| `run_dincae.jl` | Runs DINCAE with the published hyperparameters. Needs an NVIDIA GPU. Run on 24 November 2026, five epochs, 2,265,252 parameters |
 | `fetch_reference_code.sh` | Clones the original pipeline into `reference/`, which is gitignored |
 
 ## Start here
@@ -81,9 +89,19 @@ A third region was added because regions 11 and 12 differ in latitude as well as
 
 The two open ocean boxes are five degrees of latitude apart and differ by 2.8 per cent, which is not significant on either test (Wilcoxon p = 0.094, paired t p = 0.108). The German Bight differs from both by more than 118 per cent, in the same direction for every variable. Latitude does not explain the difference.
 
-Those figures use one cross-validation mask per variable. Repeating total chlorophyll over ten masks per region, the German Bight median error is 0.0747 against 0.0568 and 0.0567 for the two Atlantic boxes, and the distributions do not overlap: the German Bight's best mask is worse than either Atlantic's worst. See `results/seeds.csv`.
+Those figures use one cross-validation mask per variable. Repeating total chlorophyll over ten masks per region, the German Bight median error is 0.0747 against 0.0568 and 0.0559 for the two Atlantic boxes, and the distributions do not overlap: the German Bight's best mask is worse than either Atlantic's worst. See `results/seeds.csv` and `results/penalty_s*.csv`, which scans the whole error curve instead of stopping early.
 
-**Question 3, record length.** German Bight total chlorophyll: RMSLE falls from 0.1135 at 90 days to 0.0659 at 1096 days, and the patterns needed rise from 8 to 48. Most of the gain arrives by 180 days. The German Bight needs more patterns than either Atlantic box at every record length, ending at 48 against 28 and 32.
+**What transferring a setting costs.** The comparison above shows that each region's own optimum differs. It does not show what borrowing one costs, which is what the question asks. `scripts/transfer_penalty.py` measures that directly: it computes the cross-validation error at every pattern count from 1 to 50 with early stopping switched off, then reads off the error a region would get if it used another region's optimum. Ten masks, total chlorophyll, 365 days, twenty observations per row.
+
+| Setting taken from | Applied to | Median extra error | Range |
+|---|---|---|---|
+| open ocean | German Bight | +8.8 % | +0.4 to +18.1 % |
+| German Bight | open ocean | +4.7 % | +0.4 to +10.6 % |
+| open ocean | the other open ocean box | +2.3 % | +0.0 to +8.5 % |
+
+The cost is not symmetric, and taking an open ocean setting into coastal water costs nearly four times as much as moving between the two open ocean boxes. The gap between the optima is about thirteen patterns in both directions, so the asymmetry is in the cost per pattern: being thirteen short in the German Bight costs 0.77 per cent each, being thirteen over in the Atlantic control box costs 0.41 per cent each. Under-fitting is the expensive direction. The original study tuned on Area No. 9 and generalised to the other nine. The paper describes that area as having freshwater influx from coastal rivers, so it is not an open ocean area, and our measurement does not establish which direction its generalisation took for any particular area. See `results/penalty_s*.csv` and `docs/claims.md` C23.
+
+**Question 3, record length.** German Bight total chlorophyll: RMSLE falls from 0.1135 at 90 days to 0.0659 at 1096 days, and the patterns needed rise from 8 to 48. Most of the gain arrives by 180 days. The German Bight needs more patterns than either Atlantic box at every record length, ending at 48 against 28 and 32. The pattern counts there come from the default stopping rule, which we later found halts at a local minimum in 10 of 30 checked cases, so treat them as indicative. The errors are not affected. See `docs/claims.md` C25.
 
 **Stacking.** The original study reconstructs all six variables in one matrix. Doing that on our data was worse in 36 of 36 comparisons, across three regions and both variants, with each variable centred only and centred then rescaled. See `docs/claims.md` C11 for the scope of that result.
 
@@ -104,7 +122,7 @@ Those figures are over the whole grid including land. Over water on usable days 
 4. The published configuration file is missing from the GitHub repository
 5. A run script references a filename that was never published
 
-Our own DINEOF implementation is in `scripts/dineof.py` and passes its test, recovering the correct number of patterns at up to 79 per cent missing data.
+Our own DINEOF implementation is in `scripts/dineof.py` and passes its test, recovering the correct number of patterns at up to 80 per cent missing data, with an error near the noise floor and about 12 times better than the baseline at every gap level.
 
 The selected hyperparameters are published in Supplement Tables S1 and S2 of the paper rather than in the code archive.
 

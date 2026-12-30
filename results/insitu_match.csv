@@ -1,0 +1,4 @@
+variable,record_days,window,group,days,r,median_bias_log10,rms_log10
+CHL,1096,1,observed,377,0.061,0.3007,0.495
+CHL,1096,1,filled,322,0.0566,0.2742,0.5203
+CHL,1096,1,all,699,0.0837,0.2824,0.5068

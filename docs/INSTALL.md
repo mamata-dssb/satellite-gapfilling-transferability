@@ -10,9 +10,9 @@ This is research question 1. The point is not to get it working, it is to record
 | Daniel, laptop 2 | not yet reported | x86-64 | not confirmed | no |
 | AWI, for reference | AMD Epyc 7702, 64 cores | x86-64 | Nvidia A100 | from the paper, section 2.3 |
 
-`using CUDA` prints a warning that CUDA.jl was precompiled for 13.2.0 while the installed runtime is 13.1.0. It is not blocking: `CUDA.functional()` returns true and `CUDA.versioninfo()` successfully queries the driver and device. Whether a GPU computation returns a correct result has not been confirmed.
+`using CUDA` prints a warning that CUDA.jl was precompiled for 13.2.0 while the installed runtime is 13.1.0. It is not blocking: `CUDA.functional()` returns true and `CUDA.versioninfo()` successfully queries the driver and device. A GPU computation does run on this card: DINCAE trained on it and wrote a complete output file, see section 7. Whether the reconstruction is numerically correct has not been checked, because only five epochs were run and no error was computed against held out data.
 
-Daniel's msinfo32 output reports **App Control for Business policy: Enforced**, and virtualisation based security running with Hypervisor enforced Code Integrity. That is the same class of policy that blocked `pip.exe` on the other Windows machine. Whether it blocks his install has not been tested and must not be assumed. If it does, that is two of three machines blocked by Windows policy rather than by anything about the pipeline, which would be a strong answer to research question 1.
+Daniel's msinfo32 output reports **App Control for Business policy: Enforced**, and virtualisation based security running with Hypervisor enforced Code Integrity. That class of policy can block installers, but it did not block this one. Julia, CUDA and DINCAE all installed on that machine and the reconstruction ran, so no failure in our log is attributable to it. The pip failure on the other Windows machine was caused by pip being absent from the published Conda environment, which is a defect in the environment specification, not a policy block.
 
 The three machines run two different processor architectures. Apple silicon is ARM64, the other two are x86-64. Scientific Python packages are built separately for each, and some have no ARM build at all, so the Mac install is the most informative of the three for research question 1.
 
@@ -101,6 +101,36 @@ python -c "import function; print('ok')"
 ```
 
 Any failure here is a finding. Record the full traceback.
+
+## 7. DINCAE
+
+Only the machine with an NVIDIA card can run this. `scripts/prepare_dincae.py`
+converts a Copernicus NetCDF into the layout DINCAE.jl requires, then
+`scripts/run_dincae.jl` runs the reconstruction with the hyperparameters from
+the paper's Supplement Table S2.
+
+Four requirements are documented nowhere and each one stops the run.
+
+1. The documentation describes the input as a list of named tuples. The code
+   requires a list of lists.
+2. The code requires a field named `isoutput` in each entry. The documentation
+   does not mention it. Omitting it raises
+   `FieldError: NamedTuple has no field isoutput`.
+3. The cuDNN library must be installed. Without it the model is placed on the
+   processor while the data stays on the graphics card, and training fails with
+   no functional GPU backend.
+4. The installed CUDA runtime must be pinned with
+   `CUDA.set_runtime_version!` when it does not match the version CUDA.jl was
+   built for. Ours was 13.1 against 13.2.
+
+The run itself was performed on 24 November 2026 on the RTX 4060 Laptop GPU in
+the table above. The network built from the published hyperparameters with
+2,265,252 parameters and trained for five epochs in 301 seconds, with the loss
+falling at every epoch from 1.4085 to -1.4242. The output carries a value for
+all 4440 water pixels on every one of the 1096 days.
+
+Five epochs is a demonstration that the pipeline executes, not a trained
+reconstruction. No DINCAE error is reported anywhere in this repository.
 
 ## Filling the log
 

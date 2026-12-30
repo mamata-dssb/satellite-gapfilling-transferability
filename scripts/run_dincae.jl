@@ -39,7 +39,7 @@ outfile = "results/dincae/dincae_$(varname)_$(epochs)epochs.nc"
 
 # data_all[1] trains the network, data_all[2:end] are reconstructed with it.
 # Reconstructing the same record it trained on needs the entry twice.
-data = (filename = filename, varname = varname)
+data = [(filename = filename, varname = varname, isoutput = true)]
 data_all = [data, data]
 fnames_rec = [outfile]
 

@@ -1,0 +1,7 @@
+applied_to,borrowed_from,variable,days,own_k,borrowed_k,own_error,borrowed_error,penalty_fraction
+german_bight,atlantic_control,CHL,365,27,16,0.0757,0.08308,0.09746
+german_bight,atlantic_lat_matched,CHL,365,27,18,0.0757,0.0815,0.07656
+atlantic_control,german_bight,CHL,365,16,27,0.05931,0.06067,0.02303
+atlantic_control,atlantic_lat_matched,CHL,365,16,18,0.05931,0.05999,0.01159
+atlantic_lat_matched,german_bight,CHL,365,18,27,0.05552,0.05696,0.02579
+atlantic_lat_matched,atlantic_control,CHL,365,18,16,0.05552,0.05618,0.01186

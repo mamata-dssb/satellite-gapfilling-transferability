@@ -22,11 +22,10 @@ this was never checked.
 
 ### Q1. Can it be installed and run on ordinary computers, and where does it break?
 
-Answered on two Windows machines and one Mac.
+Answered on one Windows machine and one Mac. A third machine ran only the
+Julia and DINCAE half.
 
-- One Windows machine blocked `pip.exe` outright through an application
-  control policy. Nothing could be installed.
-- On the second, the environment built once Miniforge was installed. 245
+- The environment built once Miniforge was installed. 245
   packages including cartopy and geopandas, and all three import checks passed.
   So the Python environment is **not** the barrier.
 - Three defects in their published instructions were found by following them
@@ -60,14 +59,24 @@ The two Atlantic boxes differ from each other by 2.8 per cent, which is not
 significant on either test. Latitude does not explain the difference.
 
 Repeating total chlorophyll over ten cross-validation masks per region, the
-median errors are 0.0747, 0.0568 and 0.0567, and the distributions do not
+median errors are 0.0747, 0.0568 and 0.0559, and the distributions do not
 overlap. The German Bight's best mask is worse than either Atlantic's worst.
+
+Those comparisons show that the optima differ. They do not show what borrowing
+one costs. Measured directly over ten masks, taking an open ocean setting into
+the German Bight costs a median 8.8 per cent extra error, the reverse costs 4.7
+per cent, and moving between the two open ocean boxes costs 2.3 per cent. The
+gap between the optima is about thirteen patterns either way, so the asymmetry
+is in the cost per pattern: 0.77 per cent each when the German Bight is short,
+0.41 per cent each when the Atlantic control box has too many. Under-fitting is
+the expensive direction. See C23.
 
 Within the German Bight the error is concentrated near the coast: 0.0895 within
 16 km, falling to 0.0694 at 40 to 68 km.
 
 Evidence: `results/transfer.csv`, `results/seeds.csv`,
-`results/error_breakdown.csv`, `figures/transfer.png`, `figures/seeds.png`.
+`results/error_breakdown.csv`, `results/penalty_s*.csv`,
+`figures/transfer.png`, `figures/seeds.png`.
 
 ### Q3. How does reconstruction quality respond as the record shortens?
 
@@ -100,10 +109,14 @@ Evidence: `results/record_length_cap80.csv`, `figures/record_length.png`.
 | `scripts/experiment_transfer.py` | Question 2. Single, stacked and normalised stacked modes |
 | `scripts/experiment_record_length.py` | Question 3 |
 | `scripts/experiment_seeds.py` | Repeats over many cross-validation masks |
+| `scripts/transfer_penalty.py` | What it costs to use another region's pattern count. Full error curve, no early stopping |
 | `scripts/analyse_transfer.py` | The statistical tests, paired across variables and unpaired across seeds |
 | `scripts/error_breakdown.py` | Error by month and by distance from the coast |
-| `scripts/insitu_match.py` | Comparison against Helgoland MarGate measurements. Written, not yet run |
+| `scripts/insitu_match.py` | Comparison against Helgoland MarGate measurements. Run on 1096 days, correlation 0.06, so it validates nothing |
 | `scripts/make_plots.py` | The three figures |
+| `scripts/prepare_dincae.py` | Converts a Copernicus NetCDF into the layout DINCAE.jl requires |
+| `scripts/run_dincae.jl` | Runs DINCAE with the published hyperparameters. Needs an NVIDIA GPU. Run on 24 November 2026 |
+| `scripts/fetch_reference_code.sh` | Clones the original pipeline into `reference/`, which is gitignored |
 | `docs/claims.md` | Every factual claim with its source and status. The most important file in the repository |
 | `docs/code-review-findings.md` | The defects found by reading their code |
 | `docs/INSTALL.md` | Install instructions and the machine table |
@@ -123,7 +136,17 @@ Found that their environment has no pip, which is the strongest defect in the
 project. Supplied the cross-machine benchmark and the in-situ data.
 
 **Daniel.** Installed Julia, CUDA and DINCAE on his machine and confirmed CUDA
-is functional. The DINCAE reconstruction has not been run.
+is functional. Ran the DINCAE reconstruction on 24 November 2026 on an NVIDIA
+RTX 4060 Laptop GPU: 2,265,252 parameters, five epochs in 301 seconds, loss
+1.4085 falling to -1.4242, and an output file carrying a value for all 4440
+water pixels on every one of the 1096 days. Reaching the run needed four steps
+that are documented nowhere, listed in `docs/INSTALL.md` section 7.
+
+Nothing from that run is in this repository. The output is 60.6 MB and `.nc`
+files are gitignored, no console log was kept, and Daniel has not committed to
+this repository, so `scripts/run_dincae.jl` here carries the corrected line
+rather than a copy of the file he ran. The figures above were read from the
+output file itself, not reported second hand.
 
 ## What a supervisor will ask
 
@@ -140,16 +163,16 @@ significant. Both differ from the German Bight by more than 118 per cent.
 
 **Your error measure is the method scoring itself.** Correct, and that is the
 main limitation. Every figure is cross-validation on held-out satellite data.
-The in-situ comparison is written but has not been run, and even when it does
-the reference has an undocumented sensor depth, uses fluorescence rather than
-extraction, and is partly imputed by the data provider. It is a consistency
-check, not a validation.
+The in-situ comparison has been run and the correlation is 0.06, effectively
+zero, so it validates nothing. The reference has an undocumented sensor depth,
+uses fluorescence rather than extraction, and is partly imputed by the data
+provider. See C24.
 
 **Why is the pattern count a median with a range?** Because it varies with the
-cross-validation mask: 17 to 31 in the German Bight across ten masks. The error
-is the stable statistic and the one to quote. The two runs that chose 17
-patterns also produced the two worst errors, which is consistent with them
-being under-fits.
+cross-validation mask: 24 to 32 in the German Bight across ten masks. The error
+is the stable statistic and the one to quote. Two masks originally returned 17
+patterns, but that was the stopping rule halting at a local minimum, not a real
+under-fit. Scanning the whole error curve puts those two at 32 and 24. See C25.
 
 **Why did you not test more variables over many masks?** Time. The ten-mask
 repeats cover chlorophyll only. The six-variable comparison uses one mask per
@@ -157,8 +180,12 @@ variable.
 
 ## Not done
 
-DINCAE has been installed but never run. The in-situ comparison has not been
-run. The reduced hyperparameter search was never written. The archived outputs
-on Zenodo, 36.8 GB, were never downloaded. The temporal filter from C17 was
-never implemented. Daniel's machine never attempted the Python installation, so
-question 1 rests on two machines.
+DINCAE ran for five epochs only. That shows the pipeline executes and that the
+network builds from the published hyperparameters, but five epochs is not a
+trained reconstruction and no DINCAE error is reported anywhere in this
+repository. The reduced hyperparameter search was never written, and was
+replaced by a direct measurement of what transferring a setting costs, in
+`scripts/transfer_penalty.py`. The archived outputs on Zenodo, 36.8 GB, were
+never downloaded. The temporal filter from C17 was never implemented. Daniel's
+machine never attempted the Python installation, so question 1 rests on two
+machines.

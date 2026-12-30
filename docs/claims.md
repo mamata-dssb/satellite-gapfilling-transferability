@@ -405,7 +405,7 @@ The paper, on hyperparameter selection:
 
 > "To optimise efficiency, hyperparameters were fine-tuned on a representative area and then generalised to other areas."
 
-> "Area No. 9 was selected for this purpose due to its dynamic features."
+> "Area No. 9 was selected for this purpose due to its dynamic features, including freshwater influx from coastal rivers and moderate phytoplankton levels, which enable the algorithm to better capture fluctuations compared to oligotrophic regions."
 
 The paper, in its own limitations:
 
@@ -518,3 +518,106 @@ PyCharm installs its own notebook support package with pip. With no pip in the e
 - The environment itself builds correctly. 245 packages resolved, including cartopy and geopandas, and all three import checks in Section 6 of `docs/INSTALL.md` passed.
 
 **What this changes about research question 1.** The Python environment is not the barrier. It builds. The barriers are that the first command names a tool the instructions never tell you to install, that the resulting environment cannot run the second command as written, and that DINEOF remains out of reach on Windows without a Linux subsystem.
+
+
+---
+
+## C23. What transferring a pattern count costs, measured
+
+**Status: verified, 19 November 2026, ten cross-validation masks per region.**
+
+`experiment_transfer.py` answers a nearby question. It lets each region find its own optimum and compares the results, which shows that the optima differ. Research question 2 asks what transferring one costs, and that is a different quantity.
+
+`scripts/transfer_penalty.py` measures it. For each region it computes the cross-validation error at every pattern count from 1 to 50 with early stopping switched off, so the whole curve exists, then reads the penalty off that curve:
+
+```
+penalty = error_B(k_A) / error_B(k_B) - 1
+```
+
+where k_A is region A's own optimum. Total chlorophyll, 365 days, every region cropped to 4440 pixels, masks from seeds 0 to 9.
+
+| Applied to | Setting borrowed from | Median | Range |
+|---|---|---|---|
+| german_bight | atlantic_control | +8.8 % | +0.4 to +16.0 % |
+| german_bight | atlantic_lat_matched | +8.4 % | +2.1 to +18.1 % |
+| atlantic_lat_matched | german_bight | +6.0 % | +0.4 to +10.6 % |
+| atlantic_control | german_bight | +4.0 % | +0.7 to +10.3 % |
+| atlantic_lat_matched | atlantic_control | +3.8 % | +0.0 to +8.5 % |
+| atlantic_control | atlantic_lat_matched | +1.2 % | +0.0 to +5.6 % |
+
+Grouped by direction, twenty observations each: open ocean into coastal +8.8 per cent, coastal into open ocean +4.7 per cent, open ocean into the other open ocean box +2.3 per cent.
+
+**Own optima over the same ten masks.** german_bight 28.5 patterns, range 24 to 32. atlantic_control 15.5, range 14 to 26. atlantic_lat_matched 18.5, range 13 to 25.
+
+**Why the cost is not symmetric.** The gap between the coastal and open ocean optima is about thirteen patterns in both directions, but the cost per pattern is not the same. Ten patterns too few costs 0.77 per cent each in the German Bight and 2.66 per cent each in atlantic_control. Ten too many costs 0.78 and 0.41 per cent each. Under-fitting is the expensive direction, and borrowing an open ocean setting for coastal water under-fits.
+
+**Single mask check.** An earlier run on seed 42 alone, in `results/transfer_penalty.csv`, gave +10.3 and +9.2 per cent into the German Bight, +1.6 and +4.8 per cent into the two open ocean boxes, and +0.8 and +2.3 per cent between them. The ordering matches the ten mask medians.
+
+**What this does not establish.** The measurement is on our implementation, not theirs, and on one variable. The paper states that the hyperparameters were tuned on Area No. 9 and generalised to the other nine, see C19. The paper describes that area as having freshwater influx from coastal rivers, so it is not an open ocean area. Our result says what that choice costs on our regions. It does not measure what it cost on theirs.
+
+Files: `results/penalty_s0.csv` to `results/penalty_s9.csv`, the matching `_curves.csv` files, `logs/penalty_seeds.txt`, `results/transfer_penalty.csv`.
+
+
+---
+
+## C24. The in-situ comparison does not validate anything
+
+**Status: verified, 18 November 2026.**
+
+`scripts/insitu_match.py` compares the German Bight reconstruction against hourly chlorophyll from the MarGate underwater observatory off Helgoland. Total chlorophyll, 1096 days, a 3 by 3 box of grid cells around the station, with the confidence filter described in C18.
+
+The station at 54.1932 N, 7.8794 E falls on the grid cell centred at 54.1875 N, 7.8958 E. 12171 hourly values kept of 21499, leaving 858 days. The reconstruction used 48 patterns at a cross-validation RMSLE of 0.0659.
+
+| Group | Days | r | Median bias, log10 | RMS, log10 |
+|---|---|---|---|---|
+| observed | 377 | +0.061 | +0.301 | 0.495 |
+| filled | 322 | +0.057 | +0.274 | 0.520 |
+| all | 699 | +0.084 | +0.282 | 0.507 |
+
+`observed` means the satellite saw the station that day, so that group measures the product rather than the gap filling. `filled` means the value is entirely reconstructed, so it is the only group that tests the gap filling.
+
+**The correlation is 0.06 in every group, which is effectively zero.** This does not validate the reconstruction, and nothing in this project should be presented as externally validated. The limits of the reference are set out in C18: undocumented sensor depth, fluorescence rather than extraction, and values partly imputed by the provider.
+
+**The one statement it does support.** `observed` and `filled` are indistinguishable from each other on all three statistics. So the gap filling introduces no disagreement with the in-situ record beyond what the satellite product already carries. That is a weak result and it is the only one supported here.
+
+The 48 patterns above were chosen by the default stopping rule, which C25 shows is unreliable.
+
+Files: `results/insitu_match.csv`, `logs/insitu.txt`.
+
+
+---
+
+## C25. The standard stopping rule lands on a local minimum in 10 of 30 cases
+
+**Status: verified, 19 November 2026, 30 paired comparisons.**
+
+`scripts/dineof.py` chooses the number of patterns the way DINEOF is normally described: add one pattern at a time and stop when the cross-validation error gets worse. The default is `patience=2`, so it stops after two consecutive worse scores and reports the best count seen so far.
+
+`scripts/transfer_penalty.py` instead computes the error at every count from 1 to 50 with early stopping switched off. Running both on the same regions, masks and data gives 30 paired comparisons: total chlorophyll, 365 days, seeds 0 to 9.
+
+**The early stopping rule missed a better optimum in 10 of 30 cases.**
+
+| Region | Missed | Of |
+|---|---|---|
+| atlantic_lat_matched | 6 | 10 |
+| german_bight | 2 | 10 |
+| atlantic_control | 2 | 10 |
+
+The two German Bight cases matter most, because they are the two masks previously described in `docs/PROJECT_BRIEF.md` as under-fits:
+
+| Seed | Patterns, early stop | Patterns, full curve | Error, early stop | Error, full curve |
+|---|---|---|---|---|
+| 5 | 17 | 32 | 0.08308 | 0.07794 |
+| 7 | 17 | 24 | 0.07953 | 0.07670 |
+
+Those two runs were not under-fitting the data. The search gave up. The largest error overstatement across all 30 comparisons is 6.6 per cent, on german_bight seed 5.
+
+**What this changes.** None of `experiment_transfer.py`, `experiment_record_length.py`, `experiment_seeds.py`, `error_breakdown.py`, `insitu_match.py` or `run_reconstruction.py` overrides `patience`, so every pattern count they report is a local minimum rather than a global one, and every error they report is an upper bound.
+
+The effect on medians is small. Over ten masks the German Bight median error is 0.0747 either way and atlantic_control is 0.05683 either way. atlantic_lat_matched moves from 0.0567 to 0.05591. The German Bight pattern count range narrows from 17 to 31 down to 24 to 32.
+
+So the Q2 and Q3 conclusions stand, including the non-overlapping distributions, and it is the pattern counts that should be read as indicative rather than exact.
+
+**Not fixed in the code.** `patience` is still 2 by default and the experiment scripts do not expose it. Changing that means re-running the affected experiments, which was not done before the presentation.
+
+Files: `results/seeds.csv`, `results/penalty_s0.csv` to `results/penalty_s9.csv`.

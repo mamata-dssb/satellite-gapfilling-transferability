@@ -1,0 +1,140 @@
+german_bight            4440 px  optimum  29 patterns  error 0.07390   219.5 s
+atlantic_control        4440 px  optimum  15 patterns  error 0.05695   178.3 s
+atlantic_lat_matched    4440 px  optimum  15 patterns  error 0.05447   162.2 s
+
+Cost of using another region's pattern count
+  applied to               its own  borrowed   penalty  setting borrowed from
+  german_bight             0.07390   0.08038    +8.8%  atlantic_control (k=15)
+  german_bight             0.07390   0.08038    +8.8%  atlantic_lat_matched (k=15)
+  atlantic_control         0.05695   0.05779    +1.5%  german_bight (k=29)
+  atlantic_control         0.05695   0.05695    +0.0%  atlantic_lat_matched (k=15)
+  atlantic_lat_matched     0.05447   0.06026   +10.6%  german_bight (k=29)
+  atlantic_lat_matched     0.05447   0.05447    +0.0%  atlantic_control (k=15)
+
+written to results/penalty_s0.csv and results/penalty_s0_curves.csv
+german_bight            4440 px  optimum  25 patterns  error 0.07429   216.0 s
+atlantic_control        4440 px  optimum  26 patterns  error 0.05582   179.1 s
+atlantic_lat_matched    4440 px  optimum  17 patterns  error 0.05810   159.1 s
+
+Cost of using another region's pattern count
+  applied to               its own  borrowed   penalty  setting borrowed from
+  german_bight             0.07429   0.07456    +0.4%  atlantic_control (k=26)
+  german_bight             0.07429   0.08129    +9.4%  atlantic_lat_matched (k=17)
+  atlantic_control         0.05582   0.05622    +0.7%  german_bight (k=25)
+  atlantic_control         0.05582   0.05640    +1.0%  atlantic_lat_matched (k=17)
+  atlantic_lat_matched     0.05810   0.06281    +8.1%  german_bight (k=25)
+  atlantic_lat_matched     0.05810   0.06307    +8.5%  atlantic_control (k=26)
+
+written to results/penalty_s1.csv and results/penalty_s1_curves.csv
+german_bight            4440 px  optimum  29 patterns  error 0.07675   219.4 s
+atlantic_control        4440 px  optimum  25 patterns  error 0.05962   183.5 s
+atlantic_lat_matched    4440 px  optimum  18 patterns  error 0.05581   168.6 s
+
+Cost of using another region's pattern count
+  applied to               its own  borrowed   penalty  setting borrowed from
+  german_bight             0.07675   0.07833    +2.1%  atlantic_control (k=25)
+  german_bight             0.07675   0.08379    +9.2%  atlantic_lat_matched (k=18)
+  atlantic_control         0.05962   0.06071    +1.8%  german_bight (k=29)
+  atlantic_control         0.05962   0.05991    +0.5%  atlantic_lat_matched (k=18)
+  atlantic_lat_matched     0.05581   0.06032    +8.1%  german_bight (k=29)
+  atlantic_lat_matched     0.05581   0.05833    +4.5%  atlantic_control (k=25)
+
+written to results/penalty_s2.csv and results/penalty_s2_curves.csv
+german_bight            4440 px  optimum  30 patterns  error 0.07466   221.0 s
+atlantic_control        4440 px  optimum  16 patterns  error 0.05671   178.9 s
+atlantic_lat_matched    4440 px  optimum  13 patterns  error 0.05886   160.2 s
+
+Cost of using another region's pattern count
+  applied to               its own  borrowed   penalty  setting borrowed from
+  german_bight             0.07466   0.08294   +11.1%  atlantic_control (k=16)
+  german_bight             0.07466   0.08816   +18.1%  atlantic_lat_matched (k=13)
+  atlantic_control         0.05671   0.05999    +5.8%  german_bight (k=30)
+  atlantic_control         0.05671   0.05746    +1.3%  atlantic_lat_matched (k=13)
+  atlantic_lat_matched     0.05886   0.06364    +8.1%  german_bight (k=30)
+  atlantic_lat_matched     0.05886   0.05936    +0.8%  atlantic_control (k=16)
+
+written to results/penalty_s3.csv and results/penalty_s3_curves.csv
+german_bight            4440 px  optimum  27 patterns  error 0.07570   230.0 s
+atlantic_control        4440 px  optimum  16 patterns  error 0.05931   177.3 s
+atlantic_lat_matched    4440 px  optimum  18 patterns  error 0.05552   160.5 s
+
+Cost of using another region's pattern count
+  applied to               its own  borrowed   penalty  setting borrowed from
+  german_bight             0.07570   0.08308    +9.7%  atlantic_control (k=16)
+  german_bight             0.07570   0.08150    +7.7%  atlantic_lat_matched (k=18)
+  atlantic_control         0.05931   0.06067    +2.3%  german_bight (k=27)
+  atlantic_control         0.05931   0.05999    +1.2%  atlantic_lat_matched (k=18)
+  atlantic_lat_matched     0.05552   0.05696    +2.6%  german_bight (k=27)
+  atlantic_lat_matched     0.05552   0.05618    +1.2%  atlantic_control (k=16)
+
+written to results/penalty_s4.csv and results/penalty_s4_curves.csv
+german_bight            4440 px  optimum  32 patterns  error 0.07794   215.7 s
+atlantic_control        4440 px  optimum  15 patterns  error 0.06155   178.2 s
+atlantic_lat_matched    4440 px  optimum  19 patterns  error 0.05830   159.3 s
+
+Cost of using another region's pattern count
+  applied to               its own  borrowed   penalty  setting borrowed from
+  german_bight             0.07794   0.08446    +8.4%  atlantic_control (k=15)
+  german_bight             0.07794   0.08417    +8.0%  atlantic_lat_matched (k=19)
+  atlantic_control         0.06155   0.06790   +10.3%  german_bight (k=32)
+  atlantic_control         0.06155   0.06463    +5.0%  atlantic_lat_matched (k=19)
+  atlantic_lat_matched     0.05830   0.06075    +4.2%  german_bight (k=32)
+  atlantic_lat_matched     0.05830   0.06168    +5.8%  atlantic_control (k=15)
+
+written to results/penalty_s5.csv and results/penalty_s5_curves.csv
+german_bight            4440 px  optimum  26 patterns  error 0.07473   215.0 s
+atlantic_control        4440 px  optimum  16 patterns  error 0.05619   178.1 s
+atlantic_lat_matched    4440 px  optimum  20 patterns  error 0.05411   164.5 s
+
+Cost of using another region's pattern count
+  applied to               its own  borrowed   penalty  setting borrowed from
+  german_bight             0.07473   0.08129    +8.8%  atlantic_control (k=16)
+  german_bight             0.07473   0.07951    +6.4%  atlantic_lat_matched (k=20)
+  atlantic_control         0.05619   0.05906    +5.1%  german_bight (k=26)
+  atlantic_control         0.05619   0.05785    +3.0%  atlantic_lat_matched (k=20)
+  atlantic_lat_matched     0.05411   0.05520    +2.0%  german_bight (k=26)
+  atlantic_lat_matched     0.05411   0.05708    +5.5%  atlantic_control (k=16)
+
+written to results/penalty_s6.csv and results/penalty_s6_curves.csv
+german_bight            4440 px  optimum  24 patterns  error 0.07670   217.7 s
+atlantic_control        4440 px  optimum  15 patterns  error 0.05927   179.9 s
+atlantic_lat_matched    4440 px  optimum  19 patterns  error 0.05602   159.4 s
+
+Cost of using another region's pattern count
+  applied to               its own  borrowed   penalty  setting borrowed from
+  german_bight             0.07670   0.08156    +6.3%  atlantic_control (k=15)
+  german_bight             0.07670   0.08003    +4.3%  atlantic_lat_matched (k=19)
+  atlantic_control         0.05927   0.06099    +2.9%  german_bight (k=24)
+  atlantic_control         0.05927   0.05996    +1.2%  atlantic_lat_matched (k=19)
+  atlantic_lat_matched     0.05602   0.05729    +2.3%  german_bight (k=24)
+  atlantic_lat_matched     0.05602   0.05695    +1.7%  atlantic_control (k=15)
+
+written to results/penalty_s7.csv and results/penalty_s7_curves.csv
+german_bight            4440 px  optimum  28 patterns  error 0.07260   219.0 s
+atlantic_control        4440 px  optimum  14 patterns  error 0.05407   179.4 s
+atlantic_lat_matched    4440 px  optimum  25 patterns  error 0.05563   160.8 s
+
+Cost of using another region's pattern count
+  applied to               its own  borrowed   penalty  setting borrowed from
+  german_bight             0.07260   0.08011   +10.3%  atlantic_control (k=14)
+  german_bight             0.07260   0.07411    +2.1%  atlantic_lat_matched (k=25)
+  atlantic_control         0.05407   0.05685    +5.1%  german_bight (k=28)
+  atlantic_control         0.05407   0.05665    +4.8%  atlantic_lat_matched (k=25)
+  atlantic_lat_matched     0.05563   0.05586    +0.4%  german_bight (k=28)
+  atlantic_lat_matched     0.05563   0.05762    +3.6%  atlantic_control (k=14)
+
+written to results/penalty_s8.csv and results/penalty_s8_curves.csv
+german_bight            4440 px  optimum  31 patterns  error 0.07213   210.3 s
+atlantic_control        4440 px  optimum  15 patterns  error 0.05467   174.8 s
+atlantic_lat_matched    4440 px  optimum  21 patterns  error 0.05604   160.2 s
+
+Cost of using another region's pattern count
+  applied to               its own  borrowed   penalty  setting borrowed from
+  german_bight             0.07213   0.08367   +16.0%  atlantic_control (k=15)
+  german_bight             0.07213   0.07869    +9.1%  atlantic_lat_matched (k=21)
+  atlantic_control         0.05467   0.05962    +9.1%  german_bight (k=31)
+  atlantic_control         0.05467   0.05775    +5.6%  atlantic_lat_matched (k=21)
+  atlantic_lat_matched     0.05604   0.06037    +7.7%  german_bight (k=31)
+  atlantic_lat_matched     0.05604   0.05829    +4.0%  atlantic_control (k=15)
+
+written to results/penalty_s9.csv and results/penalty_s9_curves.csv

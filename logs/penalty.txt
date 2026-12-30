@@ -1,0 +1,14 @@
+german_bight            4440 px  optimum  29 patterns  error 0.07737   217.3 s
+atlantic_control        4440 px  optimum  16 patterns  error 0.05666   177.1 s
+atlantic_lat_matched    4440 px  optimum  17 patterns  error 0.05372   162.6 s
+
+Cost of using another region's pattern count
+  applied to               its own  borrowed   penalty  setting borrowed from
+  german_bight             0.07737   0.08533   +10.3%  atlantic_control (k=16)
+  german_bight             0.07737   0.08445    +9.2%  atlantic_lat_matched (k=17)
+  atlantic_control         0.05666   0.05754    +1.6%  german_bight (k=29)
+  atlantic_control         0.05666   0.05714    +0.8%  atlantic_lat_matched (k=17)
+  atlantic_lat_matched     0.05372   0.05631    +4.8%  german_bight (k=29)
+  atlantic_lat_matched     0.05372   0.05496    +2.3%  atlantic_control (k=16)
+
+written to results/transfer_penalty.csv and results/transfer_penalty_curves.csv

@@ -28,3 +28,4 @@ Thumbs.db
 !docs/*.html
 *_files/
 .quarto/
+Claude outputs/
